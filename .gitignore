@@ -1,0 +1,53 @@
+# ==========================================
+# 1. Credenciales Locales y Entorno (NUNCA subir a GitHub)
+# ==========================================
+**/application-local.properties
+**/application-test.properties
+**/.env*
+*.pem
+*.key
+
+# ==========================================
+# 2. Backend (Java / Spring Boot / Maven)
+# ==========================================
+**/target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+**/jacoco.exec
+**/trixie-storage/
+HELP.md
+
+# ==========================================
+# 3. Frontend (Angular / Node.js)
+# ==========================================
+**/node_modules/
+**/dist/
+**/.angular/
+**/out-tsc/
+**/coverage/
+npm-debug.log*
+yarn-error.log*
+
+# ==========================================
+# 4. IDEs y Editores (VS Code / IntelliJ / Eclipse)
+# ==========================================
+**/.vscode/
+**/.idea/
+*.iws
+*.iml
+*.ipr
+**/.settings/
+**/.project
+**/.classpath
+**/.factorypath
+.apt_generated
+.springBeans
+.sts4-cache
+
+# ==========================================
+# 5. Sistema Operativo
+# ==========================================
+.DS_Store
+Thumbs.db
+*~

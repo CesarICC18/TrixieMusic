@@ -1,0 +1,112 @@
+================================================================================
+ESPECIFICACIÓN DE REQUERIMIENTOS - SERVIDOR DE STREAMING DE MÚSICA LOCAL
+Stack: Spring Boot (Java 21) + Angular + PostgreSQL | Servidor: Debian (4GB RAM)
+================================================================================
+
+1. ARQUITECTURA Y REGLAS TÉCNICAS GENERALES
+--------------------------------------------------------------------------------
+- Identificadores: Uso de UUIDv7 para todas las entidades principales (usuarios, 
+  canciones, álbumes, artistas, géneros, playlists, auditoría).
+- Almacenamiento Físico: Los archivos de audio e imágenes NO se guardan en la 
+  base de datos; se almacenan en directorios del servidor Debian renombrados 
+  con UUIDv7 y en PostgreSQL se guarda únicamente la ruta y metadatos.
+- Formato de Audio: Soporte exclusivo para formato MP3 (validado por cabecera 
+  real / Magic Numbers, sin re-codificación ni almacenamiento de bitrate).
+- Streaming: Implementación mediante HTTP Range Requests (ResourceRegion en 
+  Spring Boot) para permitir adelantar/retroceder pistas sin descargar el archivo 
+  completo.
+- Reproducción Móvil: Uso de etiqueta nativa <audio> HTML5 + Media Session API 
+  para controles en pantalla de bloqueo y reproducción en segundo plano.
+- Control de Tráfico (Rate Limiting): Límite de peticiones por minuto (RPM) 
+  mediante Bucket4j en endpoints de subida de archivos y descarga de ZIPs (sin 
+  limitar el endpoint de streaming).
+
+2. MÓDULO DE AUTENTICACIÓN Y SEGURIDAD (JWT)
+--------------------------------------------------------------------------------
+- Registro de Usuarios: Requiere correo electrónico, nombre de usuario, 
+  contraseña y foto de perfil (opcional). Asigna rol USER por defecto.
+- Inicio de Sesión: Autenticación mediante credenciales generando token JWT.
+- Recuperación de Contraseña: Envío de enlace con token temporal de un solo uso 
+  y expiración mediante SMTP gratuito de Gmail (JavaMailSender).
+- Roles del Sistema: Únicamente dos roles: USER y ADMIN.
+- Inicialización (DataSeeder): Creación automática del usuario ADMIN principal 
+  al arrancar la aplicación por primera vez.
+
+3. MÓDULO DE CATÁLOGO Y GESTIÓN DE CONTENIDO (SOLO ADMIN)
+--------------------------------------------------------------------------------
+- Gestión de Géneros: CRUD ligero (Crear, Listar, Editar, Desactivar/Soft Delete).
+- Gestión de Artistas: CRUD con nombre y foto (opcional). Desde el editor del 
+  artista se permite crear álbumes directamente y asignar o quitar canciones.
+- Gestión de Álbumes: CRUD con nombre, foto (obligatoria), artista al que 
+  pertenece y géneros asociados.
+- Gestión de Canciones: 
+  * Subida requiere: Nombre, artista, al menos un género, archivo MP3, álbum 
+    (opcional, máximo uno; si es null funciona como Single) y foto (opcional).
+  * Herencia visual: Si una canción pertenece a un álbum y no tiene foto propia, 
+    hereda automáticamente la carátula del álbum.
+  * Extracción automática de duración exacta en segundos y peso del archivo (MB).
+  * Edición de metadatos y eliminación (borrando también el archivo físico del 
+    disco en Debian).
+
+4. MÓDULO DE REPRODUCCIÓN, INTERACCIÓN Y DESCARGAS (USER / ADMIN)
+--------------------------------------------------------------------------------
+- Reproductor Global: Barra persistente en toda la navegación con controles de 
+  reproducción, progreso, volumen y soporte en segundo plano en móviles.
+- Sistema de "Me Gusta": Marcar/desmarcar canciones favoritas, agrupadas 
+  automáticamente en una playlist especial del usuario.
+- Álbumes Favoritos: Guardar álbumes en favoritos para acceso rápido.
+- Listas de Reproducción (Playlists): Crear, editar y eliminar playlists propias. 
+  Las canciones mantienen el orden en que se agregan, pero el usuario puede 
+  reordenarlas manualmente.
+- Descargas Locales (a carpeta Descargas del dispositivo):
+  * En Teléfono: Solo permite descargar canciones de una en una.
+  * En PC: Permite descargar canciones individuales o playlists completas 
+    empaquetadas al vuelo en un archivo .ZIP (ZipOutputStream).
+
+5. MÓDULO DE INICIO Y RECOMENDACIONES
+--------------------------------------------------------------------------------
+- Historial y Contadores: Registro de reproducciones globales por canción e 
+  historial individual por usuario (veces escuchada + fecha de última 
+  reproducción).
+- Sección "Escuchado Recientemente": Basada en la última reproducción del usuario.
+- Motor de Recomendaciones en Inicio:
+  * Si el usuario no tiene canciones en "Me Gusta": Muestra las canciones más 
+    escuchadas globalmente en el servidor.
+  * Si el usuario tiene canciones en "Me Gusta": Recomienda canciones y álbumes 
+    basados en sus géneros y, principalmente, artistas favoritos.
+
+6. MÓDULO DE PERFIL DE USUARIO Y GESTIÓN DE CUENTAS
+--------------------------------------------------------------------------------
+- Mi Perfil (Cualquier usuario): 
+  * Editar nombre de usuario, foto de perfil (eliminando la anterior del disco) 
+    y contraseña (validando la contraseña actual).
+  * Visualizar estadísticas personales (canciones más escuchadas, géneros y 
+    artistas favoritos).
+- Panel de Usuarios (Solo ADMIN):
+  * Listado de usuarios registrados, cambio de rol (USER <-> ADMIN) y activación 
+    o desactivación de cuentas.
+  * Vista detallada de estadísticas individuales de consumo y gustos de cada 
+    usuario.
+
+7. MÓDULO DE ANALÍTICAS VISUALES (SOLO ADMIN)
+--------------------------------------------------------------------------------
+- Dashboard gráfico (Chart.js / ApexCharts) con métricas obligatorias:
+  * Hardware y Recursos en Tiempo Real: Uso de RAM de la JVM vs. límite 
+    asignado, RAM total de Debian y porcentaje de carga de CPU.
+  * Almacenamiento en Disco: Gráfico de espacio ocupado por MP3, espacio por 
+    carátulas y espacio libre en el servidor; Top canciones/álbumes más pesados.
+  * Consumo y Tráfico: Reproducciones y megabytes transmitidos en streaming por 
+    día y por usuario.
+  * Rendimiento del Catálogo: Canciones más escuchadas, con más "Me gusta" y 
+    canciones con 0 reproducciones.
+
+8. MÓDULO DE AUDITORÍA (SOLO ADMIN)
+--------------------------------------------------------------------------------
+- Implementación mediante Programación Orientada a Aspectos (AOP) + 
+  AuditoriaService con anotación personalizada (@Auditar).
+- Registro automático de operaciones administrativas sobre Artistas, Álbumes, 
+  Géneros, Canciones y Usuarios.
+- Datos registrados: ID (UUIDv7), usuario responsable, acción (CREAR, EDITAR, 
+  ELIMINAR), entidad afectada, ID de entidad, detalle del cambio, IP/dispositivo, 
+  estado (EXITO/ERROR) y fecha/hora.
+================================================================================
