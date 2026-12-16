@@ -1,0 +1,156 @@
+@if (isLoading()) {
+  <div class="text-center py-5">
+    <div class="spinner-border" style="color: var(--tm-primary);"></div>
+  </div>
+} @else if (playlist(); as pl) {
+  <div class="tm-card p-4 mb-4 d-flex flex-column flex-sm-row align-items-center gap-4">
+    <div class="rounded-3 flex-shrink-0 d-flex align-items-center justify-content-center"
+         style="width: 120px; height: 120px; background: var(--tm-surface-high); border: 2px solid var(--tm-primary);">
+      @if (pl.isFavorites) {
+        <i class="bi bi-heart-fill tm-icon-star" style="font-size: 3.2rem;"></i>
+      } @else {
+        <i class="bi bi-music-note-list" style="font-size: 3.2rem; color: var(--tm-secondary);"></i>
+      }
+    </div>
+
+    <div class="text-center text-sm-start flex-grow-1 overflow-hidden w-100">
+      <span class="badge rounded-pill mb-2" style="background: var(--tm-primary-soft); color: var(--tm-primary);">
+        {{ pl.isFavorites ? 'Colección automática' : 'Playlist personal' }}
+      </span>
+
+      @if (isEditingName()) {
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+          <input type="text" class="form-control tm-input" style="max-width: 320px;"
+                 [(ngModel)]="editName" (keyup.enter)="saveName()" placeholder="Nombre de la playlist">
+          <button type="button" class="btn-tm-primary" [disabled]="isSavingName()" (click)="saveName()">
+            Guardar
+          </button>
+          <button type="button" class="btn-tm-ghost" (click)="isEditingName.set(false)">
+            Cancelar
+          </button>
+        </div>
+      } @else {
+        <div class="d-flex flex-wrap align-items-center justify-content-center justify-content-sm-start gap-2 mb-2">
+          <h1 class="mb-0 text-truncate">{{ pl.name }}</h1>
+          @if (!pl.isFavorites) {
+            <button type="button" class="btn btn-sm border-0 text-muted" (click)="startEditName()" title="Renombrar">
+              <i class="bi bi-pencil-square fs-5"></i>
+            </button>
+          }
+        </div>
+      }
+
+      <p class="text-muted small mb-3">
+        {{ pl.songs.length }} {{ pl.songs.length === 1 ? 'canción' : 'canciones' }}
+      </p>
+
+      <div class="d-flex flex-wrap justify-content-center justify-content-sm-start align-items-center gap-2">
+        <button type="button" class="btn-tm-primary px-4"
+                [disabled]="pl.songs.length === 0"
+                (click)="playerService.playSong(pl.songs[0], pl.songs)">
+          <i class="bi bi-play-fill fs-5"></i> Reproducir
+        </button>
+
+        <button type="button" class="btn-tm-magic px-3"
+                [disabled]="pl.songs.length === 0"
+                (click)="playerService.playShuffled(pl.songs)"
+                title="Reproducir aleatoriamente">
+          <i class="bi bi-shuffle"></i> Aleatorio
+        </button>
+
+        @if (pl.songs.length > 0) {
+          <button type="button" class="btn-tm-ghost px-3"
+                  [disabled]="isDownloadingZip()"
+                  (click)="downloadZip()" title="Descargar ZIP">
+            @if (isDownloadingZip()) {
+              <span class="spinner-border spinner-border-sm"></span> Generando ZIP...
+            } @else {
+              <i class="bi bi-file-earmark-zip"></i> Descargar ZIP
+            }
+          </button>
+        }
+
+        @if (!pl.isFavorites) {
+          <button type="button" class="btn-tm-ghost text-danger px-3" (click)="deletePlaylist()" title="Eliminar playlist">
+            <i class="bi bi-trash"></i> Eliminar
+          </button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <section class="mb-5">
+    @if (pl.songs.length === 0) {
+      <div class="tm-card p-4 text-center text-muted small">
+        @if (pl.isFavorites) {
+          Aún no has dado "Me gusta" a ninguna canción. Pulsa el corazón en cualquier canción para guardarla aquí.
+        } @else {
+          Esta playlist está vacía. Usa el buscador de abajo para añadir canciones.
+        }
+      </div>
+    } @else {
+      <div class="d-flex flex-column gap-2">
+        @for (song of pl.songs; track song.id; let i = $index) {
+          <div class="d-flex align-items-center gap-2">
+            <div class="flex-grow-1 overflow-hidden">
+              <app-song-row
+                [song]="song"
+                [queue]="pl.songs"
+                [trackNumber]="i + 1"
+                (likedToggled)="onSongLikeToggled(song, $event)" />
+            </div>
+
+            @if (!pl.isFavorites) {
+              <button type="button" class="btn-tm-ghost px-2 flex-shrink-0" style="height: 44px;"
+                      (click)="removeSong(song)" title="Quitar de esta playlist">
+                <i class="bi bi-x-lg text-muted"></i>
+              </button>
+            }
+          </div>
+        }
+      </div>
+    }
+  </section>
+
+  @if (!pl.isFavorites) {
+    <section class="tm-card p-4">
+      <h5 class="mb-1">Añadir canciones a esta playlist</h5>
+      <p class="text-muted small mb-3">Busca canciones en el catálogo y agrégalas con un clic</p>
+
+      <div class="input-group mb-3" style="max-width: 480px;">
+        <span class="input-group-text border-0" style="background: var(--tm-surface-low); color: var(--tm-text-muted);">
+          <i class="bi bi-search"></i>
+        </span>
+        <input type="text" class="form-control tm-input border-0"
+               [(ngModel)]="searchQuery"
+               (input)="onSearchSongsToAdd()"
+               placeholder="Escribe el nombre de una canción...">
+      </div>
+
+      @if (isSearchingSongs()) {
+        <div class="text-muted small py-2">Buscando canciones...</div>
+      } @else if (searchResults().length > 0) {
+        <div class="d-flex flex-column gap-2">
+          @for (item of searchResults(); track item.id) {
+            <div class="tm-card p-2 px-3 d-flex align-items-center justify-content-between gap-3"
+                 style="background: var(--tm-surface-low);">
+              <div class="overflow-hidden">
+                <div class="fw-semibold text-truncate small">{{ item.name }}</div>
+                <small class="text-muted d-block text-truncate">{{ item.artistName }}</small>
+              </div>
+              <button type="button" class="btn-tm-primary btn-sm px-3 flex-shrink-0" (click)="addSong(item)">
+                <i class="bi bi-plus-lg"></i> Añadir
+              </button>
+            </div>
+          }
+        </div>
+      } @else if (searchQuery().trim()) {
+        <div class="text-muted small">No se encontraron canciones nuevas con "{{ searchQuery() }}".</div>
+      }
+    </section>
+  }
+} @else {
+  <div class="tm-card p-5 text-center text-muted">
+    No se encontró la playlist solicitada.
+  </div>
+}

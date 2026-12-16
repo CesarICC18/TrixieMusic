@@ -84,7 +84,7 @@ public class DataSeeder implements CommandLineRunner {
             User adminUser = User.builder()
                     .username(adminUsername)
                     .email(adminEmail)
-                    .password(passwordEncoder.encode("adminPassword"))
+                    .password(passwordEncoder.encode(adminPassword))
                     .active(true)
                     .roles(Set.of(adminRole, userRole))
                     .build();

@@ -20,13 +20,14 @@ public interface AuditLogRepository extends JpaRepository<AuditLog, UUID> {
     Page<AuditLog> findByUsernameContainingIgnoreCaseOrderByDateDesc(String username, Pageable pageable);
     @Query("""
         SELECT al FROM AuditLog al
-        WHERE (:search IS NULL OR LOWER(al.username) LIKE LOWER(CONCAT('%', :search, '%'))
-               OR LOWER(al.detail) LIKE LOWER(CONCAT('%', :search, '%')))
+        WHERE (CAST(:search AS string) IS NULL
+               OR LOWER(al.username) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%'))
+               OR LOWER(al.detail) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))
           AND (:action IS NULL OR al.action = :action)
           AND (:status IS NULL OR al.status = :status)
           AND (:entityType IS NULL OR al.entityType = :entityType)
-          AND (:startDateTime IS NULL OR al.date >= :startDateTime)
-          AND (:endDateTime IS NULL OR al.date <= :endDateTime)
+          AND (CAST(:startDateTime AS LocalDateTime) IS NULL OR al.date >= :startDateTime)
+          AND (CAST(:endDateTime AS LocalDateTime) IS NULL OR al.date <= :endDateTime)
         ORDER BY al.date DESC
     """)
     Page<AuditLog> findAuditLogsWithFilters(

@@ -1,0 +1,6 @@
+.tm-mobile-backdrop {
+  position: fixed;
+  inset: 64px 0 0 0;
+  background-color: rgba(12, 14, 22, 0.7);
+  z-index: 1045;
+}

@@ -1,0 +1,234 @@
+<div class="mb-4">
+  <h2 class="mb-1">Gestión de Usuarios</h2>
+  <p class="text-muted small mb-0">Administra cuentas, permisos y consulta el consumo individual</p>
+</div>
+
+@if (successMessage()) {
+  <div class="alert py-2 px-3 small mb-3"
+       style="background: rgba(120, 203, 189, 0.14); border: 1px solid var(--tm-gem); color: var(--tm-gem); border-radius: var(--tm-radius-sm);">
+    <i class="bi bi-check-circle me-1"></i> {{ successMessage() }}
+  </div>
+}
+
+@if (errorMessage()) {
+  <div class="alert py-2 px-3 small mb-3"
+       style="background: rgba(229, 140, 150, 0.14); border: 1px solid var(--tm-danger); color: var(--tm-danger); border-radius: var(--tm-radius-sm);">
+    <i class="bi bi-exclamation-circle me-1"></i> {{ errorMessage() }}
+  </div>
+}
+
+<div class="row g-4">
+  <div class="col-12" [class.col-xl-8]="selectedUser() !== null">
+    <div class="tm-card p-3 p-md-4">
+      <div class="row g-2 mb-3">
+        <div class="col-12 col-md-5">
+          <div class="input-group">
+            <input type="text" class="form-control" placeholder="Buscar por usuario o correo..."
+                   [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" (keyup.enter)="updateQueryParams(0)">
+            <button type="button" class="btn-tm-ghost" (click)="updateQueryParams(0)" title="Buscar">
+              <i class="bi bi-search"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="col-6 col-md-4">
+          <select class="form-select" [ngModel]="roleFilter()" (ngModelChange)="roleFilter.set($event); updateQueryParams(0)">
+            <option value="all">Todos los roles</option>
+            <option value="ROLE_ADMIN">Administradores</option>
+            <option value="ROLE_USER">Usuarios estándar</option>
+          </select>
+        </div>
+
+        <div class="col-6 col-md-3">
+          <select class="form-select" [ngModel]="activeFilter()" (ngModelChange)="activeFilter.set($event); updateQueryParams(0)">
+            <option value="all">Todos</option>
+            <option value="true">Activos</option>
+            <option value="false">Inactivos</option>
+          </select>
+        </div>
+      </div>
+
+      @if (isLoading()) {
+        <div class="text-center py-4">
+          <div class="spinner-border spinner-border-sm" style="color: var(--tm-primary);"></div>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-dark table-hover align-middle mb-0" style="--bs-table-bg: transparent;">
+            <thead>
+              <tr class="text-muted small">
+                <th>Usuario</th>
+                <th>Roles</th>
+                <th>Estado</th>
+                <th class="text-end">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (user of users(); track user.id) {
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="rounded-circle overflow-hidden d-flex align-items-center justify-content-center flex-shrink-0"
+                           style="width: 34px; height: 34px; background: var(--tm-surface-high); color: var(--tm-primary);">
+                        @if (getImageUrl(user.pfpRoute)) {
+                          <img [src]="getImageUrl(user.pfpRoute)" [alt]="user.username" class="w-100 h-100 object-fit-cover">
+                        } @else {
+                          <i class="bi bi-person-fill"></i>
+                        }
+                      </div>
+                      <div class="overflow-hidden">
+                        <div class="fw-medium text-truncate">{{ user.username }}</div>
+                        <small class="text-muted d-block text-truncate" style="font-size: 0.76rem;">{{ user.email }}</small>
+                      </div>
+                    </div>
+                  </td>
+
+                  <td>
+                    <div class="d-flex flex-wrap gap-1">
+                      @for (role of user.roles; track role) {
+                        <span [class]="role === 'ROLE_ADMIN' ? 'tm-badge-magic' : 'tm-badge-gem'" style="font-size: 0.7rem;">
+                          {{ role === 'ROLE_ADMIN' ? 'ADMIN' : 'USER' }}
+                        </span>
+                      }
+                    </div>
+                  </td>
+
+                  <td>
+                    <span class="badge"
+                          [style.background]="user.active ? 'rgba(120, 203, 189, 0.16)' : 'rgba(229, 140, 150, 0.16)'"
+                          [style.color]="user.active ? 'var(--tm-gem)' : 'var(--tm-danger)'">
+                      {{ user.active ? 'Activo' : 'Inactivo' }}
+                    </span>
+                  </td>
+
+                  <td class="text-end">
+                    <div class="d-inline-flex gap-1">
+                      <button type="button" class="btn-tm-ghost px-2" style="height: 32px;"
+                              (click)="viewUserStats(user)" title="Ver estadísticas">
+                        <i class="bi bi-bar-chart-line"></i>
+                      </button>
+
+                      @if (user.id !== currentUserId()) {
+                        <button type="button" class="btn-tm-ghost px-2" style="height: 32px;"
+                                (click)="onToggleAdminRole(user)"
+                                [title]="user.roles.includes('ROLE_ADMIN') ? 'Quitar rol Admin' : 'Hacer Admin'">
+                          <i class="bi bi-shield-check"
+                             [style.color]="user.roles.includes('ROLE_ADMIN') ? 'var(--tm-secondary)' : 'var(--tm-text-muted)'"></i>
+                        </button>
+
+                        <button type="button" class="btn-tm-ghost px-2" style="height: 32px;"
+                                (click)="onToggleStatus(user)"
+                                [title]="user.active ? 'Desactivar cuenta' : 'Activar cuenta'">
+                          <i class="bi" [class.bi-toggle-on]="user.active" [class.bi-toggle-off]="!user.active"
+                             [style.color]="user.active ? 'var(--tm-gem)' : 'var(--tm-text-muted)'"></i>
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="4" class="text-center text-muted py-4 small">No se encontraron usuarios.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        @if (totalPages() > 1) {
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <small class="text-muted">{{ totalElements() }} usuarios</small>
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" class="btn-tm-ghost" [disabled]="page() === 0" (click)="updateQueryParams(page() - 1)">
+                <i class="bi bi-chevron-left"></i>
+              </button>
+              <span class="small text-muted">Página {{ page() + 1 }} de {{ totalPages() }}</span>
+              <button type="button" class="btn-tm-ghost" [disabled]="page() + 1 >= totalPages()" (click)="updateQueryParams(page() + 1)">
+                <i class="bi bi-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  @if (selectedUser(); as u) {
+    <div class="col-12 col-xl-4">
+      <div class="tm-card p-3 p-md-4 h-100">
+        <div class="d-flex justify-content-between align-items-start gap-2 pb-3 mb-3 border-bottom"
+             style="border-color: var(--tm-border) !important;">
+          <div class="overflow-hidden">
+            <h4 class="mb-0 text-truncate">{{ u.username }}</h4>
+            <small class="text-muted text-truncate d-block">{{ u.email }}</small>
+          </div>
+          <button type="button" class="btn-tm-ghost px-0 flex-shrink-0" style="width: 32px; height: 32px;"
+                  (click)="closeUserStats()" title="Cerrar panel">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+
+        @if (loadingStats()) {
+          <div class="text-center py-5">
+            <div class="spinner-border spinner-border-sm" style="color: var(--tm-primary);"></div>
+          </div>
+        } @else if (selectedUserStats(); as st) {
+          <div class="row g-2 mb-4 text-center">
+            <div class="col-4">
+              <div class="p-2 rounded-3" style="background: var(--tm-surface-low);">
+                <div class="tm-title fw-bold fs-5" style="color: var(--tm-primary);">{{ st.totalPlays }}</div>
+                <small class="text-muted" style="font-size: 0.72rem;">Reproducciones</small>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="p-2 rounded-3" style="background: var(--tm-surface-low);">
+                <div class="tm-title fw-bold fs-5" style="color: var(--tm-secondary);">{{ st.totalCustomPlayLists }}</div>
+                <small class="text-muted" style="font-size: 0.72rem;">Playlists</small>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="p-2 rounded-3" style="background: var(--tm-surface-low);">
+                <div class="tm-title fw-bold fs-5" style="color: var(--tm-star);">{{ st.totalLikedSongs }}</div>
+                <small class="text-muted" style="font-size: 0.72rem;">Me gusta</small>
+              </div>
+            </div>
+          </div>
+
+          <h6 class="text-muted text-uppercase small fw-semibold mb-2" style="letter-spacing: 0.05em;">
+            Top 5 Canciones
+          </h6>
+          <div class="d-flex flex-column gap-2 mb-4">
+            @for (song of st.top5Songs; track song.songId; let i = $index) {
+              <div class="d-flex align-items-center justify-content-between gap-2 p-2 rounded-2"
+                   style="background: var(--tm-surface-low);">
+                <div class="d-flex align-items-center gap-2 overflow-hidden">
+                  <span class="small fw-bold" style="color: var(--tm-primary); width: 18px;">{{ i + 1 }}</span>
+                  <div class="overflow-hidden">
+                    <div class="small fw-medium text-truncate">{{ song.name }}</div>
+                    <small class="text-muted d-block text-truncate" style="font-size: 0.74rem;">{{ song.artistName }}</small>
+                  </div>
+                </div>
+                <span class="tm-badge-magic flex-shrink-0">{{ song.userPlayCount }}</span>
+              </div>
+            } @empty {
+              <small class="text-muted">Sin reproducciones registradas.</small>
+            }
+          </div>
+
+          <h6 class="text-muted text-uppercase small fw-semibold mb-2" style="letter-spacing: 0.05em;">
+            Géneros Más Escuchados
+          </h6>
+          <div class="d-flex flex-wrap gap-2">
+            @for (cat of st.top5Categories; track cat.categoryId) {
+              <span class="tm-badge-gem">
+                {{ cat.categoryName }} ({{ cat.playCount }})
+              </span>
+            } @empty {
+              <small class="text-muted">Sin géneros registrados.</small>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

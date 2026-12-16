@@ -1,0 +1,120 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h2 class="mb-1">Auditoría del Sistema</h2>
+    <p class="text-muted small mb-0">Registro histórico de operaciones administrativas y de seguridad</p>
+  </div>
+  <button type="button" class="btn-tm-ghost" (click)="clearFilters()">
+    <i class="bi bi-eraser"></i> Limpiar filtros
+  </button>
+</div>
+
+<div class="tm-card p-3 p-md-4">
+  <div class="row g-2 mb-3">
+    <div class="col-12 col-md-4">
+      <div class="input-group">
+        <input type="text" class="form-control" placeholder="Usuario o detalle..."
+               [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" (keyup.enter)="applyFilters(0)">
+        <button type="button" class="btn-tm-ghost" (click)="applyFilters(0)" title="Buscar">
+          <i class="bi bi-search"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="col-6 col-md-2">
+      <select class="form-select" [ngModel]="actionFilter()" (ngModelChange)="actionFilter.set($event); applyFilters(0)">
+        <option value="">Acción: Todas</option>
+        <option value="CREATE">CREATE</option>
+        <option value="UPDATE">UPDATE</option>
+        <option value="DELETE">DELETE</option>
+      </select>
+    </div>
+
+    <div class="col-6 col-md-2">
+      <select>
+        <option value="">Entidad: Todas</option>
+        <option value="SONG">SONG</option>
+        <option value="ALBUM">ALBUM</option>
+        <option value="ARTIST">ARTIST</option>
+        <option value="CATEGORY">CATEGORY</option>
+        <option value="USER">USER</option>
+      </select>
+    </div>
+
+    <div class="col-6 col-md-2">
+      <select class="form-select" [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event); applyFilters(0)">
+        <option value="">Estado: Todos</option>
+        <option value="SUCCESS">SUCCESS</option>
+        <option value="ERROR">ERROR</option>
+      </select>
+    </div>
+
+    <div class="col-6 col-md-2">
+      <input type="date" class="form-control" title="Desde fecha"
+             [ngModel]="startDate()" (ngModelChange)="startDate.set($event); applyFilters(0)">
+    </div>
+  </div>
+
+    @if (isLoading()) {
+    <div class="text-center py-4">
+      <div class="spinner-border spinner-border-sm" style="color: var(--tm-primary);"></div>
+    </div>
+  } @else {
+    <div class="table-responsive">
+      <table class="table table-dark table-hover align-middle mb-0" style="--bs-table-bg: transparent;">
+        <thead>
+          <tr class="text-muted small">
+            <th>Fecha</th>
+            <th>Responsable</th>
+            <th>Acción</th>
+            <th>Entidad</th>
+            <th>Detalle</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (log of logs(); track log.id) {
+            <tr>
+              <td class="small text-muted text-nowrap">{{ log.date | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td class="fw-medium small">{{ log.username || 'Sistema' }}</td>
+              <td>
+                <span class="badge"
+                      [style.background]="log.action === 'DELETE' ? 'rgba(229, 140, 150, 0.16)' : log.action === 'CREATE' ? 'rgba(120, 203, 189, 0.16)' : 'rgba(108, 180, 238, 0.16)'"
+                      [style.color]="log.action === 'DELETE' ? 'var(--tm-danger)' : log.action === 'CREATE' ? 'var(--tm-gem)' : 'var(--tm-primary)'">
+                  {{ log.action }}
+                </span>
+              </td>
+              <td><span class="tm-badge-magic" style="font-size: 0.72rem;">{{ log.entityType }}</span></td>
+              <td class="small">{{ log.detail }}</td>
+              <td>
+                <span class="badge"
+                      [style.background]="log.status === 'SUCCESS' ? 'rgba(120, 203, 189, 0.16)' : 'rgba(229, 140, 150, 0.16)'"
+                      [style.color]="log.status === 'SUCCESS' ? 'var(--tm-gem)' : 'var(--tm-danger)'">
+                  {{ log.status }}
+                </span>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="text-center text-muted py-4 small">No se encontraron registros de auditoría.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    @if (totalPages() > 1) {
+      <div class="d-flex justify-content-between align-items-center mt-3">
+        <small class="text-muted">{{ totalElements() }} registros</small>
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="btn-tm-ghost" [disabled]="page() === 0" (click)="applyFilters(page() - 1)">
+            <i class="bi bi-chevron-left"></i>
+          </button>
+          <span class="small text-muted">Página {{ page() + 1 }} de {{ totalPages() }}</span>
+          <button type="button" class="btn-tm-ghost" [disabled]="page() + 1 >= totalPages()" (click)="applyFilters(page() + 1)">
+            <i class="bi bi-chevron-right"></i>
+          </button>
+        </div>
+      </div>
+    }
+  }
+</div>

@@ -1,0 +1,179 @@
+<div class="mb-4">
+  <h2 class="mb-1">Artistas y Catálogo</h2>
+  <p class="text-muted small mb-0">Crea artistas o selecciona uno para gestionar sus álbumes y canciones</p>
+</div>
+
+@if (successMessage()) {
+  <div class="alert py-2 px-3 small mb-3"
+       style="background: rgba(120, 203, 189, 0.14); border: 1px solid var(--tm-gem); color: var(--tm-gem); border-radius: var(--tm-radius-sm);">
+    <i class="bi bi-check-circle me-1"></i> {{ successMessage() }}
+  </div>
+}
+
+@if (errorMessage()) {
+  <div class="alert py-2 px-3 small mb-3"
+       style="background: rgba(229, 140, 150, 0.14); border: 1px solid var(--tm-danger); color: var(--tm-danger); border-radius: var(--tm-radius-sm);">
+    <i class="bi bi-exclamation-circle me-1"></i> {{ errorMessage() }}
+  </div>
+}
+
+<div class="row g-4">
+  <div class="col-12 col-lg-4">
+    <div class="tm-card p-3 p-md-4">
+      <h4 class="mb-3">{{ editingArtist() ? 'Editar Artista' : 'Nuevo Artista' }}</h4>
+
+      <form (ngSubmit)="onSave()">
+        <div class="text-center mb-3">
+          <label for="artistImgInput"
+                 class="rounded-circle mx-auto d-flex align-items-center justify-content-center overflow-hidden"
+                 style="width: 96px; height: 96px; background: var(--tm-primary-soft); border: 2px dashed var(--tm-primary); color: var(--tm-primary); cursor: pointer;">
+            @if (imagePreview()) {
+              <img [src]="imagePreview()" alt="Vista previa" class="w-100 h-100 object-fit-cover">
+            } @else {
+              <div class="text-center">
+                <i class="bi bi-camera fs-4 d-block"></i>
+                <span style="font-size: 0.7rem;">Foto</span>
+              </div>
+            }
+          </label>
+          <input id="artistImgInput" type="file" accept="image/png, image/jpeg, image/webp" class="d-none" (change)="onFileSelected($event)">
+          <div class="text-muted mt-1" style="font-size: 0.74rem;">Imagen del artista (opcional)</div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label small text-muted">Nombre artístico</label>
+          <input type="text" class="form-control" placeholder="Ej. Trixie Lulamoon"
+                 [ngModel]="artistName()" (ngModelChange)="artistName.set($event)" name="artistName" required>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn-tm-primary flex-grow-1" [disabled]="isSubmitting()">
+            @if (isSubmitting()) {
+              <span class="spinner-border spinner-border-sm"></span>
+            } @else {
+              <span>{{ editingArtist() ? 'Guardar cambios' : 'Crear artista' }}</span>
+            }
+          </button>
+
+          @if (editingArtist()) {
+            <button type="button" class="btn-tm-ghost" (click)="cancelEdit()">Cancelar</button>
+          }
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-8">
+    <div class="tm-card p-3 p-md-4">
+      <div class="row g-2 mb-3">
+        <div class="col-12 col-sm-7">
+          <div class="input-group">
+            <input type="text" class="form-control" placeholder="Buscar artista..."
+                   [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" (keyup.enter)="updateQueryParams(0)">
+            <button type="button" class="btn-tm-ghost" (click)="updateQueryParams(0)" title="Buscar">
+              <i class="bi bi-search"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-5">
+          <select class="form-select" [ngModel]="activeFilter()" (ngModelChange)="activeFilter.set($event); updateQueryParams(0)">
+            <option value="all">Todos los estados</option>
+            <option value="true">Solo activos</option>
+            <option value="false">Solo inactivos</option>
+          </select>
+        </div>
+      </div>
+
+      @if (isLoading()) {
+        <div class="text-center py-4">
+          <div class="spinner-border spinner-border-sm" style="color: var(--tm-primary);"></div>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-dark table-hover align-middle mb-0" style="--bs-table-bg: transparent;">
+            <thead>
+              <tr class="text-muted small">
+                <th>Artista</th>
+                <th>Estado</th>
+                <th class="text-end">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (artist of artists(); track artist.id) {
+                <tr>
+                  <td>
+                    <div class="d-flex align-items-center gap-2">
+                      <div class="rounded-circle overflow-hidden d-flex align-items-center justify-content-center flex-shrink-0"
+                           style="width: 38px; height: 38px; background: var(--tm-surface-high); color: var(--tm-primary);">
+                        @if (getImageUrl(artist.imageRoute)) {
+                          <img [src]="getImageUrl(artist.imageRoute)" [alt]="artist.name" class="w-100 h-100 object-fit-cover">
+                        } @else {
+                          <i class="bi bi-person-fill"></i>
+                        }
+                      </div>
+                      <span class="fw-medium">{{ artist.name }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="badge"
+                          [style.background]="artist.active ? 'rgba(120, 203, 189, 0.16)' : 'rgba(229, 140, 150, 0.16)'"
+                          [style.color]="artist.active ? 'var(--tm-gem)' : 'var(--tm-danger)'">
+                      {{ artist.active ? 'Activo' : 'Inactivo' }}
+                    </span>
+                  </td>
+                  <td class="text-end">
+                    <div class="d-inline-flex gap-1">
+                      <a [routerLink]="['/admin/catalog/artist', artist.id]" class="btn-tm-magic text-decoration-none px-2"
+                         style="height: 32px; font-size: 0.8rem;" title="Gestionar álbumes y canciones">
+                        <i class="bi bi-disc"></i>
+                        <span class="d-none d-sm-inline">Catálogo</span>
+                      </a>
+                      <button type="button" class="btn-tm-ghost px-2" style="height: 32px;"
+                              (click)="startEdit(artist)" title="Editar artista">
+                        <i class="bi bi-pencil"></i>
+                      </button>
+                      <button type="button" class="btn-tm-ghost px-2" style="height: 32px;"
+                              (click)="onToggleStatus(artist)" [title]="artist.active ? 'Desactivar' : 'Activar'">
+                        <i class="bi" [class.bi-toggle-on]="artist.active" [class.bi-toggle-off]="!artist.active"
+                           [style.color]="artist.active ? 'var(--tm-gem)' : 'var(--tm-text-muted)'"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="3" class="text-center text-muted py-4 small">No se encontraron artistas.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        @if (totalPages() > 1) {
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <small class="text-muted">{{ totalElements() }} artistas</small>
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" class="btn-tm-ghost" [disabled]="page() === 0" (click)="updateQueryParams(page() - 1)">
+                <i class="bi bi-chevron-left"></i>
+              </button>
+              <span class="small text-muted">Página {{ page() + 1 }} de {{ totalPages() }}</span>
+              <button type="button" class="btn-tm-ghost" [disabled]="page() + 1 >= totalPages()" (click)="updateQueryParams(page() + 1)">
+                <i class="bi bi-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+</div>
+@if (cropImageEvent(); as ev) {
+  <app-image-cropper-modal
+    [imageEvent]="ev"
+    [roundCropper]="true"
+    title="Recortar foto del artista"
+    (cropped)="onCropCompleted($event)"
+    (cancelled)="cropImageEvent.set(null)">
+  </app-image-cropper-modal>
+}

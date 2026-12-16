@@ -1,0 +1,423 @@
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+  <div class="d-flex align-items-center gap-3">
+    <a routerLink="/admin/catalog" class="btn-tm-ghost px-0" style="width: 38px; height: 38px;" title="Volver a artistas">
+      <i class="bi bi-arrow-left"></i>
+    </a>
+    @if (artist(); as art) {
+      <div class="rounded-circle overflow-hidden d-flex align-items-center justify-content-center flex-shrink-0"
+           style="width: 52px; height: 52px; background: var(--tm-surface-high); border: 2px solid var(--tm-secondary); color: var(--tm-primary);">
+        @if (getImageUrl(art.imageRoute)) {
+          <img [src]="getImageUrl(art.imageRoute)" [alt]="art.name" class="w-100 h-100 object-fit-cover">
+        } @else {
+          <i class="bi bi-person-fill fs-4"></i>
+        }
+      </div>
+      <div>
+        <h2 class="mb-0">{{ art.name }}</h2>
+        <span class="badge"
+              [style.background]="art.active ? 'rgba(120, 203, 189, 0.16)' : 'rgba(229, 140, 150, 0.16)'"
+              [style.color]="art.active ? 'var(--tm-gem)' : 'var(--tm-danger)'">
+          {{ art.active ? 'Artista Activo' : 'Artista Inactivo' }}
+        </span>
+      </div>
+    }
+  </div>
+
+  <div class="d-flex gap-2">
+    <button type="button" [class]="activeTab() === 'albums' ? 'btn-tm-primary' : 'btn-tm-ghost'"
+            (click)="syncQueryParams({ tab: 'albums' })">
+      <i class="bi bi-disc"></i> Álbumes
+    </button>
+    <button type="button" [class]="activeTab() === 'songs' ? 'btn-tm-primary' : 'btn-tm-ghost'"
+            (click)="syncQueryParams({ tab: 'songs' })">
+      <i class="bi bi-music-note-beamed"></i> Canciones / Singles
+    </button>
+  </div>
+</div>
+
+@if (successMessage()) {
+  <div class="alert py-2 px-3 small mb-3"
+       style="background: rgba(120, 203, 189, 0.14); border: 1px solid var(--tm-gem); color: var(--tm-gem); border-radius: var(--tm-radius-sm);">
+    <i class="bi bi-check-circle me-1"></i> {{ successMessage() }}
+  </div>
+}
+
+@if (errorMessage()) {
+  <div class="alert py-2 px-3 small mb-3"
+       style="background: rgba(229, 140, 150, 0.14); border: 1px solid var(--tm-danger); color: var(--tm-danger); border-radius: var(--tm-radius-sm);">
+    <i class="bi bi-exclamation-circle me-1"></i> {{ errorMessage() }}
+  </div>
+}
+
+@if (activeTab() === 'albums') {
+  <div class="row g-4">
+    <div class="col-12 col-lg-4">
+      <div class="tm-card p-3 p-md-4">
+        <h4 class="mb-3">{{ editingAlbum() ? 'Editar Álbum' : 'Nuevo Álbum' }}</h4>
+        <form (ngSubmit)="saveAlbum()">
+          <div class="text-center mb-3">
+            <label for="albumCoverInput"
+                   class="rounded-3 mx-auto d-flex align-items-center justify-content-center overflow-hidden"
+                   style="width: 110px; height: 110px; background: var(--tm-primary-soft); border: 2px dashed var(--tm-primary); color: var(--tm-primary); cursor: pointer;">
+              @if (albumCoverPreview()) {
+                <img [src]="albumCoverPreview()" alt="Carátula" class="w-100 h-100 object-fit-cover">
+              } @else {
+                <div class="text-center">
+                  <i class="bi bi-image fs-4 d-block"></i>
+                  <span style="font-size: 0.7rem;">Carátula</span>
+                </div>
+              }
+            </label>
+            <input id="albumCoverInput" type="file" accept="image/png, image/jpeg, image/webp" class="d-none" (change)="onAlbumCoverSelected($event)">
+            <div class="text-muted mt-1" style="font-size: 0.74rem;">
+              {{ editingAlbum() ? 'Opcional al editar' : 'Carátula obligatoria' }}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small text-muted">Título del álbum</label>
+            <input type="text" class="form-control" placeholder="Nombre del álbum"
+                   [ngModel]="albumName()" (ngModelChange)="albumName.set($event)" name="albumName" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small text-muted d-block">Categorías (elige al menos una)</label>
+            <div class="d-flex flex-wrap gap-1 p-2 rounded-3" style="background: var(--tm-surface-low); max-height: 140px; overflow-y: auto;">
+              @for (cat of categories(); track cat.id) {
+                <button type="button" class="btn btn-sm rounded-pill"
+                        [style.background]="albumCategoryIds().includes(cat.id) ? 'var(--tm-secondary)' : 'var(--tm-surface-high)'"
+                        [style.color]="albumCategoryIds().includes(cat.id) ? '#161925' : 'var(--tm-text)'"
+                        (click)="toggleCategorySelection(albumCategoryIds, cat.id)">
+                  {{ cat.name }}
+                </button>
+              } @empty {
+                <small class="text-muted">No hay categorías activas.</small>
+              }
+            </div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn-tm-primary flex-grow-1" [disabled]="savingAlbum()">
+              @if (savingAlbum()) {
+                <span class="spinner-border spinner-border-sm"></span>
+              } @else {
+                <span>{{ editingAlbum() ? 'Guardar cambios' : 'Crear álbum' }}</span>
+              }
+            </button>
+            @if (editingAlbum()) {
+              <button type="button" class="btn-tm-ghost" (click)="cancelEditAlbum()">Cancelar</button>
+            }
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-8">
+      <div class="tm-card p-3 p-md-4">
+        <div class="row g-2 mb-3">
+          @if (categories().length > 0) {
+            <div class="d-flex flex-wrap align-items-center gap-1 mb-3">
+              <small class="text-muted me-1">Categorías:</small>
+              @for (cat of categories(); track cat.id) {
+                <button type="button" class="btn btn-sm rounded-pill py-0 px-2" style="font-size: 0.74rem;"
+                        [style.background]="albumsFilterCatIds().includes(cat.id) ? 'var(--tm-secondary)' : 'var(--tm-surface-low)'"
+                        [style.color]="albumsFilterCatIds().includes(cat.id) ? '#161925' : 'var(--tm-text-muted)'"
+                        (click)="toggleFilterCategory('albums', cat.id)">
+                  {{ cat.name }}
+                </button>
+              }
+            </div>
+          }
+          <div class="col-12 col-sm-7">
+            <div class="input-group">
+              <input type="text" class="form-control" placeholder="Buscar álbum o canción..."
+                     [ngModel]="albumsSearch()" (ngModelChange)="albumsSearch.set($event)" (keyup.enter)="loadAlbums(0)">
+              <button type="button" class="btn-tm-ghost" (click)="syncQueryParams({ aPage: 0 })"><i class="bi bi-search"></i></button>
+            </div>
+          </div>
+          <div class="col-12 col-sm-5">
+            <select class="form-select" [ngModel]="albumsActive()" (ngModelChange)="albumsActive.set($event); loadAlbums(0)">
+              <option value="all">Todos los estados</option>
+              <option value="true">Solo activos</option>
+              <option value="false">Solo inactivos</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="d-flex flex-column gap-2">
+          @for (album of albums(); track album.id) {
+            <div class="p-3 rounded-3" style="background: var(--tm-surface-low); border: 1px solid var(--tm-border);">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <div class="d-flex align-items-center gap-3">
+                  <div class="rounded-2 overflow-hidden flex-shrink-0" style="width: 48px; height: 48px; background: var(--tm-surface-high);">
+                    @if (getImageUrl(album.coverRoute)) {
+                      <img [src]="getImageUrl(album.coverRoute)" [alt]="album.name" class="w-100 h-100 object-fit-cover">
+                    }
+                  </div>
+                  <div>
+                    <div class="fw-semibold">{{ album.name }}</div>
+                    <div class="d-flex flex-wrap gap-1 mt-1">
+                      @for (c of album.categories; track c.id) {
+                        <span class="tm-badge-gem" style="font-size: 0.68rem;">{{ c.name }}</span>
+                      }
+                    </div>
+                  </div>
+                </div>
+
+                <div class="d-flex align-items-center gap-1">
+                  <button type="button" class="btn-tm-ghost px-2" style="height: 32px; font-size: 0.8rem;"
+                          (click)="toggleExpandAlbum(album.id)">
+                    <i class="bi" [class.bi-chevron-up]="expandedAlbumId() === album.id" [class.bi-music-note-list]="expandedAlbumId() !== album.id"></i>
+                    <span>Canciones</span>
+                  </button>
+                  <button type="button" class="btn-tm-ghost px-2" style="height: 32px;" (click)="startEditAlbum(album)" title="Editar">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button type="button" class="btn-tm-ghost px-2" style="height: 32px;" (click)="toggleAlbumStatus(album)"
+                          [title]="album.active ? 'Desactivar' : 'Activar'">
+                    <i class="bi" [class.bi-toggle-on]="album.active" [class.bi-toggle-off]="!album.active"
+                       [style.color]="album.active ? 'var(--tm-gem)' : 'var(--tm-text-muted)'"></i>
+                  </button>
+                </div>
+              </div>
+
+              @if (expandedAlbumId() === album.id) {
+                <div class="mt-3 pt-3 border-top" style="border-color: var(--tm-border) !important;">
+                  <div class="mb-3" style="max-width: 360px;">
+                    <div class="d-flex align-items-center gap-2 mb-3" style="max-width: 380px;">
+                      <input type="text" class="form-control" placeholder="Buscar single para agregar..."
+                            [ngModel]="albumSingleSearch()" (ngModelChange)="albumSingleSearch.set($event)" (keyup.enter)="searchSinglesForAlbum()">
+                      <button type="button" class="btn-tm-ghost px-3 flex-shrink-0" (click)="searchSinglesForAlbum()" title="Buscar">
+                        <i class="bi bi-search"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  @if (availableSinglesForAlbum().length > 0) {
+                    <div class="mb-3 p-2 rounded-2" style="background: var(--tm-surface-high);">
+                      <small class="text-muted d-block mb-1" style="font-size: 0.72rem;">Singles disponibles para vincular:</small>
+                      <div class="d-flex flex-wrap gap-1">
+                        @for (s of availableSinglesForAlbum(); track s.id) {
+                          <button type="button" class="btn btn-sm d-inline-flex align-items-center gap-1"
+                                  style="background: var(--tm-primary-soft); color: var(--tm-primary); font-size: 0.76rem;"
+                                  (click)="assignSingleToAlbum(s.id, album.id)">
+                            <i class="bi bi-plus-circle"></i> {{ s.name }}
+                          </button>
+                        }
+                      </div>
+                    </div>
+                  }
+                  @for (song of albumSongs(); track song.id) {
+                    <div class="d-flex align-items-center justify-content-between gap-2 py-2 px-2 rounded-2 mb-1"
+                         style="background: var(--tm-surface);">
+                      <div class="overflow-hidden">
+                        <span class="small fw-medium">{{ song.name }}</span>
+                        <small class="text-muted ms-2">{{ formatDuration(song.durationSeconds) }} · {{ song.fileSizeMb }} MB</small>
+                      </div>
+                      <div class="d-flex gap-1 flex-shrink-0">
+                        <button type="button" class="btn-tm-ghost px-2" style="height: 28px;" (click)="startEditSong(song.id)" title="Editar canción">
+                          <i class="bi bi-pencil small"></i>
+                        </button>
+                        <button type="button" class="btn-tm-ghost px-2" style="height: 28px;" (click)="removeSongFromAlbum(song.id)" title="Mover a Singles">
+                          <i class="bi bi-box-arrow-up-right small"></i>
+                        </button>
+                        <button type="button" class="btn-tm-ghost px-2" style="height: 28px; color: var(--tm-danger);" (click)="deleteSongPermanently(song)" title="Eliminar MP3">
+                          <i class="bi bi-trash small"></i>
+                        </button>
+                      </div>
+                    </div>
+                  } @empty {
+                    <small class="text-muted d-block text-center py-2">Este álbum aún no tiene canciones.</small>
+                  }
+                </div>
+              }
+            </div>
+          } @empty {
+            <div class="text-center text-muted py-4 small">No se encontraron álbumes para este artista.</div>
+          }
+        </div>
+
+        @if (albumsTotalPages() > 1) {
+          <div class="d-flex justify-content-end align-items-center gap-2 mt-3">
+            <button type="button" class="btn-tm-ghost" [disabled]="albumsPage() === 0" (click)="syncQueryParams({ aPage: albumsPage() - 1 })">
+              <i class="bi bi-chevron-left"></i>
+            </button>
+            <span class="small text-muted">Página {{ albumsPage() + 1 }} de {{ albumsTotalPages() }}</span>
+            <button type="button" class="btn-tm-ghost" [disabled]="albumsPage() + 1 >= albumsTotalPages()" (click)="loadAlbums(albumsPage() + 1)">
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}
+@if (activeTab() === 'songs') {
+  <div class="row g-4">
+    <div class="col-12 col-lg-5">
+      <div class="tm-card p-3 p-md-4">
+        <h4 class="mb-3">{{ editingSongId() ? 'Editar Canción' : 'Subir Canción (MP3)' }}</h4>
+
+        <form (ngSubmit)="saveSong()">
+          <div class="mb-3">
+            <label class="form-label small text-muted">Título de la canción</label>
+            <input type="text" class="form-control" placeholder="Nombre de la pista"
+                   [ngModel]="songName()" (ngModelChange)="songName.set($event)" name="songName" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small text-muted">Álbum (opcional — vacío = Single)</label>
+            <select class="form-select" [ngModel]="songAlbumId()" (ngModelChange)="songAlbumId.set($event)" name="songAlbumId">
+              <option value="">-- Guardar como Single --</option>
+              @for (alb of artistAlbumsSelect(); track alb.id) {
+                <option [value]="alb.id">{{ alb.name }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small text-muted">
+              Archivo de audio MP3 {{ editingSongId() ? '(opcional al editar)' : '(obligatorio)' }}
+            </label>
+            <input type="file" class="form-control" accept=".mp3, audio/mpeg" (change)="onSongAudioSelected($event)">
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small text-muted">Carátula personalizada (opcional)</label>
+            <div class="d-flex align-items-center gap-3">
+              @if (songCoverPreview()) {
+                <img [src]="songCoverPreview()" alt="Vista previa" class="rounded-2 object-fit-cover" style="width: 48px; height: 48px;">
+              }
+              <input type="file" class="form-control" accept="image/png, image/jpeg, image/webp" (change)="onSongCoverSelected($event)">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label small text-muted d-block">Categorías (elige al menos una)</label>
+            <div class="d-flex flex-wrap gap-1 p-2 rounded-3" style="background: var(--tm-surface-low); max-height: 130px; overflow-y: auto;">
+              @for (cat of categories(); track cat.id) {
+                <button type="button" class="btn btn-sm rounded-pill"
+                        [style.background]="songCategoryIds().includes(cat.id) ? 'var(--tm-secondary)' : 'var(--tm-surface-high)'"
+                        [style.color]="songCategoryIds().includes(cat.id) ? '#161925' : 'var(--tm-text)'"
+                        (click)="toggleCategorySelection(songCategoryIds, cat.id)">
+                  {{ cat.name }}
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn-tm-primary flex-grow-1" [disabled]="savingSong()">
+              @if (savingSong()) {
+                <span class="spinner-border spinner-border-sm"></span>
+              } @else {
+                <span>{{ editingSongId() ? 'Guardar cambios' : 'Subir canción' }}</span>
+              }
+            </button>
+            @if (editingSongId()) {
+              <button type="button" class="btn-tm-ghost" (click)="cancelEditSong()">Cancelar</button>
+            }
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-7">
+      <div class="tm-card p-3 p-md-4">
+        <h4 class="mb-3">Singles (Sin Álbum)</h4>
+
+        <div class="row g-2 mb-3">
+          @if (categories().length > 0) {
+          <div class="d-flex flex-wrap align-items-center gap-1 mb-3">
+            <small class="text-muted me-1">Categorías:</small>
+            @for (cat of categories(); track cat.id) {
+              <button type="button" class="btn btn-sm rounded-pill py-0 px-2" style="font-size: 0.74rem;"
+                      [style.background]="singlesFilterCatIds().includes(cat.id) ? 'var(--tm-secondary)' : 'var(--tm-surface-low)'"
+                      [style.color]="singlesFilterCatIds().includes(cat.id) ? '#161925' : 'var(--tm-text-muted)'"
+                      (click)="toggleFilterCategory('songs', cat.id)">
+                {{ cat.name }}
+              </button>
+            }
+          </div>
+          }
+          <div class="col-12 col-sm-7">
+            <div class="input-group">
+              <input type="text" class="form-control" placeholder="Buscar single..."
+                     [ngModel]="singlesSearch()" (ngModelChange)="singlesSearch.set($event)" (keyup.enter)="syncQueryParams({ sPage: 0 })">
+              <button type="button" class="btn-tm-ghost" (click)="loadSingles(0)"><i class="bi bi-search"></i></button>
+            </div>
+          </div>
+          <div class="col-12 col-sm-5">
+            <select class="form-select" [ngModel]="singlesActive()" (ngModelChange)="singlesActive.set($event); loadSingles(0)">
+              <option value="all">Todos los estados</option>
+              <option value="true">Solo activos</option>
+              <option value="false">Solo inactivos</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="d-flex flex-column gap-2">
+          @for (song of singles(); track song.id) {
+            <div class="p-3 rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-2"
+                 style="background: var(--tm-surface-low); border: 1px solid var(--tm-border);">
+              <div>
+                <div class="fw-medium">{{ song.name }}</div>
+                <small class="text-muted">
+                  {{ formatDuration(song.durationSeconds) }} · {{ song.fileSizeMb }} MB · {{ song.playCount }} rep.
+                </small>
+              </div>
+
+              <div class="d-flex align-items-center gap-1 flex-wrap">
+                @if (artistAlbumsSelect().length > 0) {
+                  <select class="form-select form-select-sm" style="width: 145px;"
+                          (change)="assignSingleToAlbum(song.id, $any($event.target).value)">
+                    <option value="">Mover a álbum...</option>
+                    @for (alb of artistAlbumsSelect(); track alb.id) {
+                      <option [value]="alb.id">{{ alb.name }}</option>
+                    }
+                  </select>
+                }
+
+                <button type="button" class="btn-tm-ghost px-2" style="height: 30px;" (click)="startEditSong(song.id)" title="Editar">
+                  <i class="bi bi-pencil small"></i>
+                </button>
+                <button type="button" class="btn-tm-ghost px-2" style="height: 30px;" (click)="toggleSongStatus(song.id)"
+                        [title]="song.active ? 'Desactivar' : 'Activar'">
+                  <i class="bi" [class.bi-toggle-on]="song.active" [class.bi-toggle-off]="!song.active"
+                     [style.color]="song.active ? 'var(--tm-gem)' : 'var(--tm-text-muted)'"></i>
+                </button>
+                <button type="button" class="btn-tm-ghost px-2" style="height: 30px; color: var(--tm-danger);"
+                        (click)="deleteSongPermanently(song)" title="Eliminar definitivamente">
+                  <i class="bi bi-trash small"></i>
+                </button>
+              </div>
+            </div>
+          } @empty {
+            <div class="text-center text-muted py-4 small">Este artista no tiene singles registrados.</div>
+          }
+        </div>
+
+        @if (singlesTotalPages() > 1) {
+          <div class="d-flex justify-content-end align-items-center gap-2 mt-3">
+            <button type="button" class="btn-tm-ghost" [disabled]="singlesPage() === 0" (click)="syncQueryParams({ sPage: singlesPage() - 1 })">
+              <i class="bi bi-chevron-left"></i>
+            </button>
+            <span class="small text-muted">Página {{ singlesPage() + 1 }} de {{ singlesTotalPages() }}</span>
+            <button type="button" class="btn-tm-ghost" [disabled]="singlesPage() + 1 >= singlesTotalPages()" (click)="loadSingles(singlesPage() + 1)">
+              <i class="bi bi-chevron-right"></i>
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+}
+@if (cropImageEvent(); as ev) {
+  <app-image-cropper-modal
+    [imageEvent]="ev"
+    [roundCropper]="false"
+    [title]="cropTarget() === 'album' ? 'Recortar carátula del álbum' : 'Recortar carátula de la canción'"
+    (cropped)="onCropCompleted($event)"
+    (cancelled)="closeCropper()">
+  </app-image-cropper-modal>
+}

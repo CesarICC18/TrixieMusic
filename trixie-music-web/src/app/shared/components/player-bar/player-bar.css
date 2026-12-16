@@ -1,0 +1,221 @@
+.tm-player-bar {
+  height: 76px;
+  background-color: var(--tm-surface-high);
+  border-top: 1px solid var(--tm-border);
+  z-index: 1030;
+}
+
+.tm-track-cover {
+  width: 46px;
+  height: 46px;
+  background: var(--tm-secondary-soft);
+  color: var(--tm-secondary);
+  flex-shrink: 0;
+}
+
+.tm-ctrl-btn {
+  background: transparent;
+  border: none;
+  color: var(--tm-text-muted);
+  padding: 4px;
+  line-height: 1;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.tm-ctrl-btn:hover {
+  color: var(--tm-text);
+  transform: scale(1.08);
+}
+
+.tm-ctrl-btn.active {
+  color: var(--tm-gem);
+}
+
+.tm-progress-track {
+  height: 5px;
+  background-color: var(--tm-surface-low);
+  border-radius: var(--tm-radius-pill);
+  cursor: pointer;
+  overflow: hidden;
+  transition: height 0.15s ease;
+}
+
+.tm-progress-track:hover {
+  height: 7px;
+}
+
+.tm-player-bar {
+  height: 76px;
+  background-color: var(--tm-surface-high);
+  border-top: 1px solid var(--tm-border);
+  z-index: 1030;
+}
+
+@media (max-width: 767.98px) {
+  .tm-player-bar {
+    height: 82px;
+  }
+}
+
+.tm-progress-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  border-radius: 9999px;
+  background: linear-gradient(
+    to right,
+    var(--tm-primary) 0%,
+    var(--tm-primary) var(--progress, 0%),
+    var(--tm-surface-high) var(--progress, 0%),
+    var(--tm-surface-high) 100%
+  );
+  cursor: pointer;
+  outline: none;
+}
+
+.tm-progress-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--tm-secondary);
+  border: 2px solid #161925;
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(180, 146, 232, 0.55);
+}
+
+.tm-progress-range::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--tm-secondary);
+  border: 2px solid #161925;
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(180, 146, 232, 0.55);
+}
+
+/* Barra de Volumen (Morado sin bolita) */
+.tm-volume-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: linear-gradient(
+    to right,
+    var(--tm-secondary) 0%,
+    var(--tm-secondary) var(--vol, 85%),
+    var(--tm-surface-high) var(--vol, 85%),
+    var(--tm-surface-high) 100%
+  );
+  cursor: pointer;
+  outline: none;
+}
+
+.tm-volume-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 0;
+  height: 0;
+  box-shadow: -100px 0 0 100px var(--tm-secondary);
+}
+
+.tm-volume-range::-moz-range-thumb {
+  width: 0;
+  height: 0;
+  border: none;
+}
+
+.tm-progress-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 7px;
+  border-radius: 9999px;
+  border: 1px solid rgba(180, 146, 232, 0.32);
+  background: linear-gradient(
+    to right,
+    var(--tm-secondary) 0%,
+    var(--tm-secondary) var(--progress, 0%),
+    var(--tm-surface-low) var(--progress, 0%),
+    var(--tm-surface-low) 100%
+  );
+  cursor: pointer;
+  outline: none;
+}
+
+.tm-progress-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--tm-primary);
+  border: 2px solid #161925;
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(108, 180, 238, 0.65);
+}
+
+.tm-progress-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--tm-primary);
+  border: 2px solid #161925;
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(108, 180, 238, 0.65);
+}
+
+/* Barra de Volumen (Relleno morado + borde, sin bolita) */
+.tm-volume-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 7px;
+  border-radius: 9999px;
+  border: 1px solid rgba(180, 146, 232, 0.32);
+  overflow: hidden;
+  background: linear-gradient(
+    to right,
+    var(--tm-secondary) 0%,
+    var(--tm-secondary) var(--vol, 85%),
+    var(--tm-surface-low) var(--vol, 85%),
+    var(--tm-surface-low) 100%
+  );
+  cursor: pointer;
+  outline: none;
+}
+
+.tm-volume-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 0;
+  height: 0;
+  box-shadow: -100px 0 0 100px var(--tm-secondary);
+}
+
+.tm-volume-range::-moz-range-thumb {
+  width: 0;
+  height: 0;
+  border: none;
+}
+
+.tm-player-icon-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.tm-player-icon-btn:hover {
+  background: var(--tm-surface-low);
+  border-color: rgba(180, 146, 232, 0.35);
+}
+
+.tm-player-icon-btn:active {
+  transform: scale(0.94);
+}

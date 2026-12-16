@@ -1,10 +1,13 @@
 package com.trixie.trixie_music_api.controller;
 
+import com.trixie.trixie_music_api.annotation.Auditar;
 import com.trixie.trixie_music_api.dto.request.AlbumArtistFilterRequest;
 import com.trixie.trixie_music_api.dto.request.AlbumRequest;
 import com.trixie.trixie_music_api.dto.response.AlbumAdminResponse;
 import com.trixie.trixie_music_api.dto.response.AlbumCardResponse;
 import com.trixie.trixie_music_api.dto.response.AlbumSelectResponse;
+import com.trixie.trixie_music_api.model.enums.AuditAction;
+import com.trixie.trixie_music_api.model.enums.AuditEntity;
 import com.trixie.trixie_music_api.service.AlbumService;
 import com.trixie.trixie_music_api.util.JSendResponse;
 import jakarta.validation.Valid;
@@ -74,6 +77,7 @@ public class AlbumController {
 
     @PostMapping(value = "/admin", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ADMIN')")
+    @Auditar(action = AuditAction.CREATE, entity = AuditEntity.ALBUM, detail = "Álbum creado")
     public ResponseEntity<JSendResponse<AlbumAdminResponse>> createAlbum(
             @Valid @ModelAttribute AlbumRequest request) {
         AlbumAdminResponse created = albumService.createAlbum(request);
@@ -83,6 +87,7 @@ public class AlbumController {
 
     @PutMapping(value = "/admin/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ADMIN')")
+    @Auditar(action = AuditAction.UPDATE, entity = AuditEntity.ALBUM, detail = "Álbum actualizado")
     public ResponseEntity<JSendResponse<AlbumAdminResponse>> updateAlbum(
             @PathVariable UUID id,
             @Valid @ModelAttribute AlbumRequest request) {
@@ -92,6 +97,7 @@ public class AlbumController {
 
     @PatchMapping("/admin/{id}/toggle-status")
     @PreAuthorize("hasRole('ADMIN')")
+    @Auditar(action = AuditAction.UPDATE, entity = AuditEntity.ALBUM, detail = "Estado de álbum cambiado")
     public ResponseEntity<JSendResponse<String>> toggleAlbumStatus(@PathVariable UUID id) {
         albumService.toggleAlbumStatus(id);
         return ResponseEntity.ok(JSendResponse.success(

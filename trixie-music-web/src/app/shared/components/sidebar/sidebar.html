@@ -1,0 +1,156 @@
+<aside class="tm-sidebar d-flex flex-column h-100 p-3" [class.mobile-open]="mobileOpen">
+  <div class="d-flex justify-content-end d-lg-none mb-2">
+    <button type="button" class="btn btn-sm text-muted border-0" (click)="closeMobile.emit()">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  @if (isLoggedIn() && currentUser(); as user) {
+    <div class="d-flex flex-column align-items-center text-center mb-4">
+      <a routerLink="/profile" (click)="closeMobile.emit()" class="text-decoration-none d-flex flex-column align-items-center">
+        <div class="rounded-circle overflow-hidden mb-2 d-flex align-items-center justify-content-center"
+             style="width: 78px; height: 78px; background: var(--tm-surface-high); border: 2px solid var(--tm-primary); color: var(--tm-primary);">
+          @if (avatarUrl()) {
+            <img [src]="avatarUrl()" [alt]="user.username" class="w-100 h-100 object-fit-cover">
+          } @else {
+            <i class="bi bi-person-fill fs-1"></i>
+          }
+        </div>
+        <div class="fw-semibold small text-light">{{ user.username }}</div>
+      </a>
+
+      <button type="button" class="btn btn-sm border-0 text-muted mt-1 p-0 d-inline-flex align-items-center gap-1"
+              style="font-size: 0.78rem;" (click)="logout()">
+        <i class="bi bi-box-arrow-left"></i> Cerrar sesión
+      </button>
+    </div>
+
+    <div class="flex-grow-1 overflow-y-auto pe-1 d-flex flex-column gap-4">
+      <div>
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="text-uppercase fw-bold text-muted" style="font-size: 0.7rem; letter-spacing: 0.06em;">
+            Artistas favoritos
+          </span>
+          @if (favoriteArtists().length > 3 || artistsHasMore()) {
+            <button type="button" class="btn btn-sm border-0 p-0 text-muted" style="font-size: 0.72rem;"
+                    (click)="toggleArtists()">
+              {{ artistsExpanded() ? 'Ver menos' : 'Ver todos' }}
+            </button>
+          }
+        </div>
+
+        <div class="d-flex flex-column gap-1">
+                    @for (artist of visibleArtists(); track artist.id) {
+            <a [routerLink]="['/artist', artist.id]"
+               routerLinkActive="tm-sidebar-active"
+               (click)="closeMobile.emit()"
+               class="tm-sidebar-item d-flex align-items-center gap-2 p-2 rounded-2 text-decoration-none"
+               style="border: 1px solid transparent;">
+              <div class="rounded-2 overflow-hidden flex-shrink-0 d-flex align-items-center justify-content-center"
+                   style="width: 30px; height: 30px; background: var(--tm-surface-high); color: var(--tm-primary);">
+                @if (getImageUrl(artist.imageRoute)) {
+                  <img [src]="getImageUrl(artist.imageRoute)" [alt]="artist.name" class="w-100 h-100 object-fit-cover">
+                } @else {
+                  <i class="bi bi-person-fill small"></i>
+                }
+              </div>
+              <span class="text-truncate small text-light">{{ artist.name }}</span>
+            </a>
+          }
+        </div>
+      </div>
+
+      <div>
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="text-uppercase fw-bold text-muted" style="font-size: 0.7rem; letter-spacing: 0.06em;">
+            Playlists
+          </span>
+          <button type="button" class="btn-tm-ghost py-0 px-2" style="font-size: 0.72rem; height: 24px;"
+                  (click)="createNewPlaylist()" title="Crear nueva playlist">
+            <i class="bi bi-plus-lg"></i> Nueva
+          </button>
+        </div>
+
+        <div class="d-flex flex-column gap-1">
+          @if (favoritesPlaylist(); as favPl) {
+            <a [routerLink]="['/playlist', favPl.id]"
+               routerLinkActive="tm-sidebar-active"
+               (click)="closeMobile.emit()"
+               class="tm-sidebar-item d-flex align-items-center gap-2 p-2 rounded-2 text-decoration-none"
+               style="border: 1px solid rgba(108, 180, 238, 0.35); background: var(--tm-surface-low);">
+              <i class="bi bi-heart-fill tm-icon-star"></i>
+              <span class="fw-semibold small text-truncate" style="color: var(--tm-primary);">
+                {{ favPl.name }}
+              </span>
+            </a>
+          }
+
+          @for (pl of visiblePlaylists(); track pl.id) {
+            <a [routerLink]="['/playlist', pl.id]"
+               routerLinkActive="tm-sidebar-active"
+               (click)="closeMobile.emit()"
+               class="tm-sidebar-item d-flex align-items-center gap-2 p-2 rounded-2 text-decoration-none"
+               style="border: 1px solid transparent;">
+              <div class="rounded-2 d-flex align-items-center justify-content-center flex-shrink-0"
+                   style="width: 28px; height: 28px; background: var(--tm-surface-high); color: var(--tm-secondary);">
+                <i class="bi bi-music-note-list small"></i>
+              </div>
+              <span class="text-truncate small text-light">{{ pl.name }}</span>
+            </a>
+          }
+
+          @if (playlists().length > 3 || playlistsHasMore()) {
+            <button type="button" class="btn btn-sm border-0 p-1 text-muted text-start" style="font-size: 0.72rem;"
+                    (click)="togglePlaylists()">
+              {{ playlistsExpanded() ? 'Mostrar menos' : 'Ver más playlists' }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <div>
+        <div class="d-flex align-items-center justify-content-between mb-2">
+          <span class="text-uppercase fw-bold text-muted" style="font-size: 0.7rem; letter-spacing: 0.06em;">
+            Álbumes favoritos
+          </span>
+          @if (favoriteAlbums().length > 3 || albumsHasMore()) {
+            <button type="button" class="btn btn-sm border-0 p-0 text-muted" style="font-size: 0.72rem;"
+                    (click)="toggleAlbums()">
+              {{ albumsExpanded() ? 'Ver menos' : 'Ver todos' }}
+            </button>
+          }
+        </div>
+
+        <div class="d-flex flex-column gap-1">
+                    @for (album of visibleAlbums(); track album.id) {
+            <a [routerLink]="['/album', album.id]"
+               routerLinkActive="tm-sidebar-active"
+               (click)="closeMobile.emit()"
+               class="tm-sidebar-item d-flex align-items-center gap-2 p-2 rounded-2 text-decoration-none"
+               style="border: 1px solid transparent;">
+              <div class="rounded-2 overflow-hidden flex-shrink-0 d-flex align-items-center justify-content-center"
+                   style="width: 30px; height: 30px; background: var(--tm-surface-high); color: var(--tm-secondary);">
+                @if (getImageUrl(album.coverRoute)) {
+                  <img [src]="getImageUrl(album.coverRoute)" [alt]="album.name" class="w-100 h-100 object-fit-cover">
+                } @else {
+                  <i class="bi bi-disc small"></i>
+                }
+              </div>
+              <span class="text-truncate small text-light">{{ album.name }}</span>
+            </a>
+          }
+        </div>
+      </div>
+    </div>
+  } @else {
+    <div class="my-auto text-center px-2">
+      <p class="small text-muted mb-3">Inicia sesión para guardar favoritos y crear tus propias playlists.</p>
+      <a routerLink="/login" class="btn-tm-primary w-100 text-decoration-none justify-content-center mb-2">
+        Iniciar sesión
+      </a>
+      <a routerLink="/register" class="btn-tm-ghost w-100 text-decoration-none justify-content-center">
+        Crear cuenta
+      </a>
+    </div>
+  }
+</aside>

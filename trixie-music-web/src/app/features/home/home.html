@@ -1,0 +1,60 @@
+@if (isLoading()) {
+  <div class="text-center py-5">
+    <div class="spinner-border" style="color: var(--tm-primary);"></div>
+  </div>
+} @else {
+  <section class="mb-5">
+    <h4 class="mb-3">Artistas destacados</h4>
+
+    @if (featuredArtists().length === 0) {
+      <div class="tm-card p-4 text-center text-muted">
+        Aún no hay artistas registrados en el catálogo.
+      </div>
+    } @else {
+      <div class="row g-3">
+        @for (artist of featuredArtists(); track artist.id) {
+          <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+            <app-artist-card [artist]="artist" />
+          </div>
+        }
+      </div>
+    }
+  </section>
+
+  <section class="mb-5">
+    <h4 class="mb-3">{{ isPersonalized() ? 'Álbumes recomendados' : 'Álbumes destacados' }}</h4>
+
+    @if (recommendedAlbums().length === 0) {
+      <div class="tm-card p-4 text-center text-muted">
+        Aún no hay álbumes disponibles.
+      </div>
+    } @else {
+      <div class="tm-albums-grid">
+        @for (album of recommendedAlbums(); track album.id) {
+          <div class="tm-album-col" [class.is-expanded-col]="expandedAlbumId() === album.id">
+            <app-album-card
+              [album]="album"
+              [expanded]="expandedAlbumId() === album.id"
+              (expandedChange)="expandedAlbumId.set($event ? album.id : null)" />
+          </div>
+        }
+      </div>
+    }
+  </section>
+
+  <section>
+    <h4 class="mb-3">{{ isPersonalized() ? 'Canciones recomendadas' : 'Más escuchadas' }}</h4>
+
+    @if (recommendedSongs().length === 0) {
+      <div class="tm-card p-4 text-center text-muted">
+        Aún no hay canciones disponibles.
+      </div>
+    } @else {
+      <div class="d-flex flex-column gap-2">
+        @for (song of recommendedSongs(); track song.id) {
+          <app-song-row [song]="song" [queue]="recommendedSongs()" />
+        }
+      </div>
+    }
+  </section>
+}

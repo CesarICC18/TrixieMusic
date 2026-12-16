@@ -1,0 +1,108 @@
+@if (isLoading()) {
+  <div class="text-center py-5">
+    <div class="spinner-border" style="color: var(--tm-primary);"></div>
+  </div>
+} @else {
+  <div class="mx-auto" style="max-width: 680px;">
+    <h2 class="mb-1">Mi Perfil</h2>
+    <p class="text-muted small mb-4">Administra tu foto de perfil, nombre de usuario y correo electrónico</p>
+
+    @if (successMsg()) {
+      <div class="alert alert-success py-2 small border-0 mb-3"
+           style="background: rgba(56, 189, 148, 0.15); color: #6ee7b7;">
+        <i class="bi bi-check-circle me-1"></i> {{ successMsg() }}
+      </div>
+    }
+
+    @if (errorMsg()) {
+      <div class="alert alert-danger py-2 small border-0 mb-3"
+           style="background: rgba(244, 63, 94, 0.15); color: #fda4af;">
+        <i class="bi bi-exclamation-triangle me-1"></i> {{ errorMsg() }}
+      </div>
+    }
+
+    <div class="tm-card p-4">
+      <div class="d-flex flex-column flex-sm-row align-items-center gap-4 pb-4 mb-4 border-bottom"
+           style="border-color: var(--tm-border) !important;">
+        <div class="rounded-circle overflow-hidden flex-shrink-0 d-flex align-items-center justify-content-center"
+             style="width: 112px; height: 112px; background: var(--tm-surface-high); border: 2px solid var(--tm-primary); color: var(--tm-primary);">
+          @if (getAvatarDisplayUrl()) {
+            <img [src]="getAvatarDisplayUrl()" [alt]="username()" class="w-100 h-100 object-fit-cover">
+          } @else {
+            <i class="bi bi-person-fill" style="font-size: 3rem;"></i>
+          }
+        </div>
+
+        <div class="text-center text-sm-start flex-grow-1">
+          <h5 class="mb-1">Foto de perfil</h5>
+          <p class="text-muted small mb-3">Formato cuadrado recomendado (JPG, PNG o WebP).</p>
+
+          <div class="d-flex flex-wrap justify-content-center justify-content-sm-start gap-2">
+            <label class="btn-tm-primary px-3" style="cursor: pointer;">
+              <i class="bi bi-camera"></i> Cambiar foto
+              <input type="file" accept="image/*" class="d-none" (change)="onFileSelected($event)">
+            </label>
+
+            @if (previewUrl()) {
+              <button type="button" class="btn-tm-ghost px-3" (click)="clearPendingPhoto()">
+                <i class="bi bi-arrow-counterclockwise"></i> Descartar recorte
+              </button>
+            } @else if (currentPfpRoute()) {
+              <button type="button" class="btn-tm-ghost text-danger px-3"
+                      [disabled]="isDeletingPhoto()"
+                      (click)="deleteCurrentPhoto()">
+                @if (isDeletingPhoto()) {
+                  <span class="spinner-border spinner-border-sm"></span>
+                } @else {
+                  <i class="bi bi-trash"></i> Quitar foto
+                }
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+
+      <form (ngSubmit)="saveProfile()" class="d-flex flex-column gap-3">
+        <div>
+          <label class="form-label small text-muted mb-1">Nombre de usuario</label>
+          <input type="text" class="form-control tm-input"
+                 name="username"
+                 [ngModel]="username()"
+                 (ngModelChange)="username.set($event)"
+                 minlength="3" maxlength="15" required
+                 placeholder="De 3 a 15 caracteres">
+          <small class="text-muted" style="font-size: 0.74rem;">Entre 3 y 15 caracteres.</small>
+        </div>
+
+        <div>
+          <label class="form-label small text-muted mb-1">Correo electrónico</label>
+          <input type="email" class="form-control tm-input"
+                 name="email"
+                 [ngModel]="email()"
+                 (ngModelChange)="email.set($event)"
+                 maxlength="120" required
+                 placeholder="tu@correo.com">
+        </div>
+
+        <div class="d-flex justify-content-end pt-2">
+          <button type="submit" class="btn-tm-primary px-4" [disabled]="isSaving()">
+            @if (isSaving()) {
+              <span class="spinner-border spinner-border-sm"></span> Guardando...
+            } @else {
+              <i class="bi bi-check-lg"></i> Guardar cambios
+            }
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (imageChangedEvent(); as imgEvent) {
+  <app-image-cropper-modal
+    [imageEvent]="imgEvent"
+    [roundCropper]="true"
+    title="Ajustar foto de perfil"
+    (cropped)="onImageCropped($event)"
+    (cancelled)="onCropCancelled()" />
+}

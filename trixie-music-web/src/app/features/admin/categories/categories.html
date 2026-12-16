@@ -1,0 +1,136 @@
+<div class="mb-4">
+  <h2 class="mb-1">Categorías y Géneros</h2>
+  <p class="text-muted small mb-0">Gestiona las etiquetas musicales para álbumes y canciones</p>
+</div>
+
+@if (successMessage()) {
+  <div class="alert py-2 px-3 small mb-3"
+       style="background: rgba(120, 203, 189, 0.14); border: 1px solid var(--tm-gem); color: var(--tm-gem); border-radius: var(--tm-radius-sm);">
+    <i class="bi bi-check-circle me-1"></i> {{ successMessage() }}
+  </div>
+}
+
+@if (errorMessage()) {
+  <div class="alert py-2 px-3 small mb-3"
+       style="background: rgba(229, 140, 150, 0.14); border: 1px solid var(--tm-danger); color: var(--tm-danger); border-radius: var(--tm-radius-sm);">
+    <i class="bi bi-exclamation-circle me-1"></i> {{ errorMessage() }}
+  </div>
+}
+
+<div class="row g-4">
+  <div class="col-12 col-lg-4">
+    <div class="tm-card p-3 p-md-4">
+      <h4 class="mb-3">{{ editingCategory() ? 'Editar Categoría' : 'Nueva Categoría' }}</h4>
+
+      <form (ngSubmit)="onSave()">
+        <div class="mb-3">
+          <label class="form-label small text-muted">Nombre del género o categoría</label>
+          <input type="text" class="form-control" placeholder="Ej. Synthwave, Rock, Instrumental..."
+                 [ngModel]="categoryName()" (ngModelChange)="categoryName.set($event)" name="categoryName" required>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="submit" class="btn-tm-primary flex-grow-1" [disabled]="isSubmitting()">
+            @if (isSubmitting()) {
+              <span class="spinner-border spinner-border-sm"></span>
+            } @else {
+              <span>{{ editingCategory() ? 'Guardar cambios' : 'Crear categoría' }}</span>
+            }
+          </button>
+
+          @if (editingCategory()) {
+            <button type="button" class="btn-tm-ghost" (click)="cancelEdit()">Cancelar</button>
+          }
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-8">
+    <div class="tm-card p-3 p-md-4">
+      <div class="row g-2 mb-3">
+        <div class="col-12 col-sm-7">
+          <div class="input-group">
+            <input type="text" class="form-control" placeholder="Buscar categoría..."
+                   [ngModel]="searchQuery()" (ngModelChange)="searchQuery.set($event)" (keyup.enter)="onSearch()">
+            <button type="button" class="btn-tm-ghost" (click)="onSearch()" title="Buscar">
+              <i class="bi bi-search"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="col-12 col-sm-5">
+          <select class="form-select" [ngModel]="activeFilter()" (ngModelChange)="activeFilter.set($event); onSearch()">
+            <option value="all">Todos los estados</option>
+            <option value="true">Solo activas</option>
+            <option value="false">Solo inactivas</option>
+          </select>
+        </div>
+      </div>
+
+      @if (isLoading()) {
+        <div class="text-center py-4">
+          <div class="spinner-border spinner-border-sm" style="color: var(--tm-primary);"></div>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table table-dark table-hover align-middle mb-0" style="--bs-table-bg: transparent;">
+            <thead>
+              <tr class="text-muted small">
+                <th>Nombre</th>
+                <th>Estado</th>
+                <th class="text-end">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (cat of categories(); track cat.id) {
+                <tr>
+                  <td class="fw-medium">{{ cat.name }}</td>
+                  <td>
+                    <span class="badge"
+                          [style.background]="cat.active ? 'rgba(120, 203, 189, 0.16)' : 'rgba(229, 140, 150, 0.16)'"
+                          [style.color]="cat.active ? 'var(--tm-gem)' : 'var(--tm-danger)'">
+                      {{ cat.active ? 'Activa' : 'Inactiva' }}
+                    </span>
+                  </td>
+                  <td class="text-end">
+                    <div class="d-inline-flex gap-2">
+                      <button type="button" class="btn-tm-ghost px-2" style="height: 32px;"
+                              (click)="startEdit(cat)" title="Editar">
+                        <i class="bi bi-pencil"></i>
+                      </button>
+                      <button type="button" class="btn-tm-ghost px-2" style="height: 32px;"
+                              (click)="onToggleStatus(cat)" [title]="cat.active ? 'Desactivar' : 'Activar'">
+                        <i class="bi" [class.bi-toggle-on]="cat.active" [class.bi-toggle-off]="!cat.active"
+                           [style.color]="cat.active ? 'var(--tm-gem)' : 'var(--tm-text-muted)'"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="3" class="text-center text-muted py-4 small">No se encontraron categorías.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        @if (totalPages() > 1) {
+          <div class="d-flex justify-content-between align-items-center mt-3">
+            <small class="text-muted">{{ totalElements() }} categorías</small>
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" class="btn-tm-ghost" [disabled]="page() === 0" (click)="loadCategories(page() - 1)">
+                <i class="bi bi-chevron-left"></i>
+              </button>
+              <span class="small text-muted">Página {{ page() + 1 }} de {{ totalPages() }}</span>
+              <button type="button" class="btn-tm-ghost" [disabled]="page() + 1 >= totalPages()" (click)="loadCategories(page() + 1)">
+                <i class="bi bi-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+        }
+      }
+    </div>
+  </div>
+</div>

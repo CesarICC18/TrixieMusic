@@ -20,7 +20,7 @@ public interface PlayListRepository extends JpaRepository<PlayList, UUID> {
         SELECT p FROM PlayList p
         WHERE p.user.id = :userId
         AND p.isFavorites = false
-        AND (:search IS NULL OR LOWER(p.name) LIKE LOWER(CONCAT('%', :search, '%')))
+        AND (CAST(:search AS string) IS NULL OR LOWER(p.name) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))
         ORDER BY p.name ASC
     """)
     Page<PlayList> findCustomPlayListsByUserId(

@@ -1,0 +1,112 @@
+.tm-sidebar {
+  width: 245px;
+  min-height: calc(100vh - 140px);
+  background-color: var(--tm-surface-low);
+  border-right: 1px solid var(--tm-border);
+}
+
+.tm-avatar-ring {
+  width: 96px;
+  height: 96px;
+  background: linear-gradient(145deg, var(--tm-primary-soft), var(--tm-secondary-soft));
+  border: 2px solid var(--tm-primary);
+  color: var(--tm-primary);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tm-profile-link:hover .tm-avatar-ring {
+  transform: scale(1.03);
+  box-shadow: 0 0 14px rgba(108, 180, 238, 0.25);
+}
+
+/* Separador con título de sección */
+.tm-section-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--tm-text-muted);
+  margin: 10px 0 6px;
+}
+
+.tm-section-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: var(--tm-border);
+}
+
+.tm-sidebar-item {
+  background-color: var(--tm-surface);
+  border: 1px solid transparent;
+  border-radius: var(--tm-radius-sm);
+  padding: 5px 9px;
+  color: var(--tm-text);
+  text-decoration: none;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  cursor: pointer;
+}
+
+.tm-sidebar-item:hover {
+  background-color: var(--tm-surface-high);
+  border-color: var(--tm-border);
+}
+
+.tm-sidebar-item.liked {
+  background-color: var(--tm-primary-soft);
+  border-color: rgba(108, 180, 238, 0.25);
+  color: var(--tm-primary);
+}
+
+.tm-item-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  background-color: var(--tm-surface-high);
+  color: var(--tm-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 0.75rem;
+}
+
+.tm-page-btn {
+  height: 24px;
+  background-color: var(--tm-surface);
+  border: 1px solid var(--tm-border);
+  border-radius: var(--tm-radius-pill);
+  color: var(--tm-text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.tm-page-btn:hover {
+  background-color: var(--tm-surface-high);
+  color: var(--tm-primary);
+  border-color: rgba(108, 180, 238, 0.35);
+}
+
+@media (max-width: 767.98px) {
+  .tm-sidebar {
+    position: fixed;
+    top: 64px;
+    left: 0;
+    bottom: 0;
+    z-index: 1050;
+    overflow-y: auto;
+    box-shadow: 6px 0 24px rgba(0, 0, 0, 0.65);
+  }
+}
+
+.tm-sidebar-active {
+  background: var(--tm-primary-soft) !important;
+  border-color: var(--tm-primary) !important;
+  color: var(--tm-primary) !important;
+  font-weight: 600;
+}

@@ -18,6 +18,7 @@ public interface SongRepository extends JpaRepository<Song, UUID> {
     List<Song> findByAlbumId(UUID albumId);
     List<Song> findTop10ByActiveTrueOrderByPlayCountDesc();
     List<Song> findByPlayCountAndActiveTrue(Long playCount);
+    
     @Query("""
         SELECT s FROM Song s
         LEFT JOIN FETCH s.album
@@ -28,10 +29,10 @@ public interface SongRepository extends JpaRepository<Song, UUID> {
     List<Song> findTopSongsByArtist(@Param("artistId") UUID artistId, Pageable pageable);
 
     @Query("""
-        SELECT s.id FROM PlayList p
-        JOIN p.playListSongs pls
-        JOIN pls.song s
-        WHERE p.user.id = :userId AND p.isFavorites = true
+        SELECT pls.song.id
+        FROM PlayListSong pls
+        WHERE pls.playList.user.id = :userId
+        AND pls.playList.isFavorites = true
     """)
     Set<UUID> findLikedSongIdsByUserId(@Param("userId") UUID userId);
 
@@ -64,7 +65,7 @@ public interface SongRepository extends JpaRepository<Song, UUID> {
         WHERE s.artist.id = :artistId
           AND s.album IS NULL
           AND (:active IS NULL OR s.active = :active)
-          AND (:search IS NULL OR LOWER(s.name) LIKE LOWER(CONCAT('%', :search, '%')))
+          AND (CAST(:search AS string) IS NULL OR LOWER(s.name) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))
           AND (:hasCategories = false OR c.id IN :categoryIds)
         ORDER BY s.name ASC
     """)
@@ -84,7 +85,7 @@ public interface SongRepository extends JpaRepository<Song, UUID> {
         WHERE s.artist.id = :artistId
           AND s.album IS NULL
           AND s.active = true
-          AND (:search IS NULL OR LOWER(s.name) LIKE LOWER(CONCAT('%', :search, '%')))
+          AND (CAST(:search AS string) IS NULL OR LOWER(s.name) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))
           AND (:hasCategories = false OR c.id IN :categoryIds)
         ORDER BY s.name ASC
     """)
@@ -101,7 +102,7 @@ public interface SongRepository extends JpaRepository<Song, UUID> {
         SELECT s FROM Song s
         WHERE s.active = true
           AND s.artist.active = true
-          AND (:search IS NULL OR LOWER(s.name) LIKE LOWER(CONCAT('%', :search, '%')))
+          AND (CAST(:search AS string) IS NULL OR LOWER(s.name) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))
         ORDER BY s.name ASC
     """)
     Page<Song> searchActiveSongs(@Param("search") String search, Pageable pageable);
@@ -111,7 +112,7 @@ public interface SongRepository extends JpaRepository<Song, UUID> {
         SELECT s FROM Song s
         WHERE s.active = true
           AND s.artist.active = true
-          AND (:search IS NULL OR LOWER(s.name) LIKE LOWER(CONCAT('%', :search, '%')))
+          AND (CAST(:search AS string) IS NULL OR LOWER(s.name) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))
         ORDER BY s.name ASC
     """)
     List<Song> findActiveForAutocomplete(@Param("search") String search, Pageable pageable);
@@ -142,4 +143,43 @@ public interface SongRepository extends JpaRepository<Song, UUID> {
         ORDER BY s.name ASC
     """)
     Page<Song> findZeroPlaySongs(Pageable pageable);
+
+    @Query("""
+        SELECT DISTINCT s.artist.id
+        FROM PlayListSong pls
+        JOIN pls.song s
+        WHERE pls.playList.user.id = :userId
+          AND pls.playList.isFavorites = true
+          AND s.active = true
+    """)
+    Set<UUID> findLikedArtistIdsByUserId(@Param("userId") UUID userId);
+
+    @Query("""
+        SELECT DISTINCT c.id
+        FROM PlayListSong pls
+        JOIN pls.song s
+        JOIN s.categories c
+        WHERE pls.playList.user.id = :userId
+          AND pls.playList.isFavorites = true
+          AND s.active = true
+    """)
+    Set<UUID> findLikedCategoryIdsByUserId(@Param("userId") UUID userId);
+
+    @Query("""
+        SELECT s FROM Song s
+        WHERE s.active = true
+          AND s.artist.active = true
+          AND (s.artist.id IN :artistIds OR EXISTS (
+              SELECT 1 FROM s.categories c WHERE c.id IN :categoryIds
+          ))
+        ORDER BY
+          CASE WHEN s.artist.id IN :artistIds THEN 0 ELSE 1 END,
+          s.playCount DESC,
+          s.name ASC
+    """)
+    List<Song> findRecommendedSongs(
+            @Param("artistIds") Set<UUID> artistIds,
+            @Param("categoryIds") Set<UUID> categoryIds,
+            Pageable pageable
+    );
 }

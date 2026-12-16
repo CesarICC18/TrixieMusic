@@ -1,0 +1,399 @@
+/* ==========================================================================
+   TRIXIE MUSIC DESIGN SYSTEM - TEMA "LULAMOON DUSK" (SOFT DARK MODE)
+   ========================================================================== */
+
+:root {
+  /* --- 1. Paleta Tonal Suavizada (Sin colores chillones) --- */
+  --tm-bg: #161925;                 /* Fondo base azul pizarra crepuscular */
+  --tm-surface-low: #1a1e2c;        /* Barra lateral y paneles secundarios */
+  --tm-surface: #1e2233;            /* Tarjetas de álbumes, canciones y formularios */
+  --tm-surface-high: #272c42;       /* Hover en tarjetas, modales y barra reproductora */
+  --tm-surface-highest: #313752;    /* Elementos activos y controles presionados */
+
+  /* Colores de Identidad Lulamoon (Saturación controlada para descanso visual) */
+  --tm-primary: #6cb4ee;            /* Azul celeste pelaje (Acción principal / Play) */
+  --tm-primary-hover: #85c3f3;
+  --tm-on-primary: #102438;
+  --tm-primary-soft: rgba(108, 180, 238, 0.14);
+
+  --tm-secondary: #9f86d6;          /* Violeta amatista capa/sombrero */
+  --tm-on-secondary: #1b1230;
+  --tm-secondary-soft: rgba(159, 134, 214, 0.16);
+
+  --tm-gem: #78cbbd;                /* Aguamarina broche (Estados activos / éxito) */
+  --tm-star: #e8db8b;               /* Amarillo pastel estrellas (Favoritos) */
+  --tm-danger: #e58c96;             /* Rosa coral suave (Errores / eliminar) */
+
+  /* Tipografía y Contornos */
+  --tm-text: #e4ecf7;               /* Blanco hielo suave (melena) */
+  --tm-text-muted: #9aa7bd;         /* Gris azulado plateado */
+  --tm-border: rgba(169, 185, 214, 0.14);
+  --tm-border-focus: #6cb4ee;
+
+  /* --- 2. Tipografía --- */
+  --tm-font-display: 'Outfit', system-ui, sans-serif;
+  --tm-font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+
+  /* --- 3. Escala de Bordes (Equilibrio Material + Suavidad) --- */
+  --tm-radius-xs: 6px;
+  --tm-radius-sm: 10px;
+  --tm-radius-md: 14px;
+  --tm-radius-lg: 18px;
+  --tm-radius-xl: 24px;
+  --tm-radius-pill: 9999px;
+
+  /* --- 4. Sombras Suaves --- */
+  --tm-shadow-sm: 0 2px 8px rgba(9, 11, 18, 0.28);
+  --tm-shadow-md: 0 6px 18px rgba(9, 11, 18, 0.36);
+
+  /* --- 5. Integración Nativa con Bootstrap 5 --- */
+  --bs-body-bg: var(--tm-bg);
+  --bs-body-color: var(--tm-text);
+  --bs-body-font-family: var(--tm-font-body);
+  --bs-primary: var(--tm-primary);
+  --bs-primary-rgb: 108, 180, 238;
+  --bs-secondary: var(--tm-secondary);
+  --bs-secondary-rgb: 159, 134, 214;
+  --bs-border-color: var(--tm-border);
+  --bs-border-radius: var(--tm-radius-md);
+  --bs-border-radius-sm: var(--tm-radius-sm);
+  --bs-border-radius-lg: var(--tm-radius-lg);
+  --bs-border-radius-pill: var(--tm-radius-pill);
+}
+
+/* ==========================================================================
+   BASE Y ESCALA TIPOGRÁFICA
+   ========================================================================== */
+
+body {
+  background-color: var(--tm-bg);
+  color: var(--tm-text);
+  font-family: var(--tm-font-body);
+  font-size: 0.9rem; /* 14.4px cómodo para lectura */
+  line-height: 1.5;
+  margin: 0;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, .tm-title {
+  font-family: var(--tm-font-display);
+  color: var(--tm-text);
+  letter-spacing: -0.015em;
+}
+
+h1 { font-size: 1.9rem; font-weight: 700; }
+h2 { font-size: 1.55rem; font-weight: 600; }
+h3 { font-size: 1.25rem; font-weight: 600; }
+h4 { font-size: 1.05rem; font-weight: 600; }
+
+.text-muted {
+  color: var(--tm-text-muted) !important;
+}
+
+/* ==========================================================================
+   COMPONENTES PROPIOS DE TRIXIE MUSIC
+   ========================================================================== */
+
+/* Tarjetas Tonal-Soft */
+.tm-card {
+  background-color: var(--tm-surface);
+  border: 1px solid var(--tm-border);
+  border-radius: var(--tm-radius-lg);
+  box-shadow: var(--tm-shadow-sm);
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.tm-card-hover:hover {
+  background-color: var(--tm-surface-high);
+  border-color: rgba(108, 180, 238, 0.3);
+  transform: translateY(-2px);
+}
+
+/* Botones de Identidad Trixie */
+.btn-tm-primary {
+  background-color: var(--tm-primary);
+  color: var(--tm-on-primary);
+  border: none;
+  border-radius: var(--tm-radius-pill);
+  font-weight: 600;
+  font-size: 0.875rem;
+  height: 40px;
+  padding: 0 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.btn-tm-primary:hover:not(:disabled) {
+  background-color: var(--tm-primary-hover);
+  color: var(--tm-on-primary);
+}
+
+.btn-tm-magic {
+  background-color: var(--tm-secondary-soft);
+  color: var(--tm-secondary);
+  border: 1px solid rgba(159, 134, 214, 0.28);
+  border-radius: var(--tm-radius-pill);
+  font-weight: 500;
+  font-size: 0.875rem;
+  height: 40px;
+  padding: 0 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.btn-tm-magic:hover:not(:disabled) {
+  background-color: var(--tm-secondary);
+  color: var(--tm-on-secondary);
+}
+
+.btn-tm-ghost {
+  background-color: transparent;
+  color: var(--tm-text-muted);
+  border: 1px solid var(--tm-border);
+  border-radius: var(--tm-radius-pill);
+  font-weight: 500;
+  font-size: 0.875rem;
+  height: 40px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-tm-ghost:hover:not(:disabled) {
+  background-color: var(--tm-surface-high);
+  color: var(--tm-text);
+}
+
+/* Inputs Cómodos (46px altura, bordes 10px) */
+.form-control, .form-select {
+  background-color: var(--tm-surface-low);
+  border: 1px solid var(--tm-border);
+  border-radius: var(--tm-radius-sm);
+  color: var(--tm-text);
+  height: 46px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.form-control:focus, .form-select:focus {
+  background-color: var(--tm-surface);
+  border-color: var(--tm-border-focus);
+  color: var(--tm-text);
+  box-shadow: 0 0 0 3px var(--tm-primary-soft);
+}
+
+.form-control::placeholder {
+  color: var(--tm-text-muted);
+  opacity: 0.75;
+}
+
+/* Badges / Etiquetas de Género y Estado */
+.tm-badge-magic {
+  background-color: var(--tm-secondary-soft);
+  color: var(--tm-secondary);
+  border-radius: var(--tm-radius-xs);
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.tm-badge-gem {
+  background-color: rgba(120, 203, 189, 0.15);
+  color: var(--tm-gem);
+  border-radius: var(--tm-radius-xs);
+  padding: 4px 10px;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.tm-icon-star {
+  color: var(--tm-star);
+}
+
+/* Scrollbar discreta */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: var(--tm-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--tm-surface-highest);
+  border-radius: var(--tm-radius-pill);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--tm-text-muted);
+}
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}
+
+input[type="password"],
+input[type="text"].pe-5 {
+  background-image: none !important;
+}
+
+input::-ms-reveal,
+input::-ms-clear {
+  display: none !important;
+}
+
+.tm-password-masked {
+  -webkit-text-security: disc;
+}
+
+.tm-fav-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid transparent;
+  background: rgba(22, 25, 37, 0.55);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+}
+
+.tm-fav-btn:hover {
+  background: var(--tm-surface-low);
+  border-color: rgba(180, 146, 232, 0.45);
+}
+
+.tm-fav-btn:active {
+  transform: scale(0.92);
+}
+
+@keyframes tmExpandIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.tm-album-expand {
+  animation: tmExpandIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Contenedor de columna que transiciona de ancho suavemente */
+.tm-album-col {
+  min-width: 0;
+}
+.tm-album-col.is-expanded-col,
+.tm-album-col:has(.is-expanded) {
+  grid-column: 1 / -1;
+}
+
+
+/* Tarjeta de álbum única que se deforma suavemente sin destruirse */
+.tm-album-morph {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  position: relative;
+  overflow: hidden;
+  transition: padding 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 0.25s ease,
+              border-color 0.25s ease;
+}
+
+.tm-album-morph.is-expanded {
+  padding: 1.35rem;
+}
+
+
+/* Cuerpo interno: cambia de columna vertical a fila horizontal */
+.tm-album-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+@media (min-width: 768px) {
+  .tm-album-morph.is-expanded .tm-album-body {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+}
+
+/* Carátula que se redimensiona suavemente */
+.tm-album-cover-box {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--tm-surface-high);
+}
+
+.tm-album-morph.is-expanded .tm-album-cover-box {
+  width: 165px;
+  height: 165px;
+  animation: tmCoverScale 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Acordeón de pistas: anima altura real (0fr <-> 1fr) y opacidad al abrir y cerrar */
+.tm-album-morph.is-expanded .tm-album-tracks-collapse {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition: grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.32s ease 0.1s;
+}
+
+.tm-album-morph.is-expanded .tm-album-tracks-collapse {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transform: translateY(0);
+  transition: grid-template-rows 0.44s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.35s ease 0.14s,
+              transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+}
+
+.tm-album-tracks-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
+@keyframes tmCoverScale {
+  from {
+    transform: scale(1.12);
+    opacity: 0.85;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.tm-albums-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 1rem;
+}
+
+/* Ocultar el botón nativo de mostrar contraseña del navegador */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+
+input[type="password"]::-webkit-credentials-auto-fill-button,
+input[type="password"]::-webkit-caps-lock-indicator {
+  display: none !important;
+}

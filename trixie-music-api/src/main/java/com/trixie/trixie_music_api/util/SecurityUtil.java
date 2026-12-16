@@ -23,7 +23,9 @@ public class SecurityUtil {
                 || "anonymousUser".equals(authentication.getPrincipal())) {
             throw new BadCredentialsException("No hay una sesión autenticada válida");
         }
-        return userRepository.findByEmail(authentication.getName())
+        String identifier = authentication.getName();
+        return userRepository.findByEmail(identifier)
+                .or(() -> userRepository.findByUsername(identifier))
                 .orElseThrow(() -> new EntityNotFoundException("Usuario autenticado no encontrado"));
     }
 
@@ -33,6 +35,8 @@ public class SecurityUtil {
                 || "anonymousUser".equals(authentication.getPrincipal())) {
             return Optional.empty();
         }
-        return userRepository.findByEmail(authentication.getName());
+        String identifier = authentication.getName();
+        return userRepository.findByEmail(identifier)
+                .or(() -> userRepository.findByUsername(identifier));
     }
 }

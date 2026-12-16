@@ -1,0 +1,55 @@
+.tm-admin-navbar {
+  height: 60px;
+  background-color: var(--tm-surface-low);
+  border-bottom: 1px solid var(--tm-border);
+  z-index: 1030;
+}
+
+.tm-admin-sidebar {
+  width: 245px;
+  min-height: calc(100vh - 60px);
+  background-color: var(--tm-surface-low);
+  border-right: 1px solid var(--tm-border);
+}
+
+.tm-admin-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--tm-radius-sm);
+  color: var(--tm-text-muted);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.tm-admin-link:hover {
+  background-color: var(--tm-surface);
+  color: var(--tm-text);
+}
+
+.tm-admin-link.active {
+  background-color: var(--tm-secondary-soft);
+  color: var(--tm-secondary);
+  font-weight: 600;
+}
+
+@media (max-width: 767.98px) {
+  .tm-admin-sidebar {
+    position: fixed;
+    top: 60px;
+    left: 0;
+    bottom: 0;
+    z-index: 1040;
+    box-shadow: 6px 0 24px rgba(0, 0, 0, 0.55);
+  }
+}
+
+.tm-admin-backdrop {
+  position: fixed;
+  inset: 60px 0 0 0;
+  background-color: rgba(12, 14, 22, 0.65);
+  z-index: 1035;
+}

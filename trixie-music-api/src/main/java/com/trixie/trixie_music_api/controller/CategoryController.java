@@ -1,9 +1,12 @@
 package com.trixie.trixie_music_api.controller;
 
+import com.trixie.trixie_music_api.annotation.Auditar;
 import com.trixie.trixie_music_api.dto.request.CategoryFilterRequest;
 import com.trixie.trixie_music_api.dto.request.CategoryRequest;
 import com.trixie.trixie_music_api.dto.response.CategoryAdminResponse;
 import com.trixie.trixie_music_api.dto.response.CategorySelectResponse;
+import com.trixie.trixie_music_api.model.enums.AuditAction;
+import com.trixie.trixie_music_api.model.enums.AuditEntity;
 import com.trixie.trixie_music_api.service.CategoryService;
 import com.trixie.trixie_music_api.util.JSendResponse;
 import jakarta.validation.Valid;
@@ -41,6 +44,7 @@ public class CategoryController {
 
     @PostMapping("/admin")
     @PreAuthorize("hasRole('ADMIN')")
+    @Auditar(action = AuditAction.CREATE, entity = AuditEntity.CATEGORY, detail = "Categoría creada")
     public ResponseEntity<JSendResponse<CategoryAdminResponse>> createCategory(
             @Valid @RequestBody CategoryRequest request) {
         CategoryAdminResponse created = categoryService.createCategory(request);
@@ -50,6 +54,7 @@ public class CategoryController {
 
     @PutMapping("/admin/{id}")
     @PreAuthorize("hasRole('ADMIN')")
+    @Auditar(action = AuditAction.UPDATE, entity = AuditEntity.CATEGORY, detail = "Categoría actualizada")
     public ResponseEntity<JSendResponse<CategoryAdminResponse>> updateCategory(
             @PathVariable UUID id,
             @Valid @RequestBody CategoryRequest request) {
@@ -59,6 +64,7 @@ public class CategoryController {
 
     @PatchMapping("/admin/{id}/toggle-status")
     @PreAuthorize("hasRole('ADMIN')")
+    @Auditar(action = AuditAction.UPDATE, entity = AuditEntity.CATEGORY, detail = "Estado de categoría cambiado")
     public ResponseEntity<JSendResponse<String>> toggleCategoryStatus(@PathVariable UUID id) {
         categoryService.toggleCategoryStatus(id);
         return ResponseEntity.ok(JSendResponse.success(

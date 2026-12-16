@@ -1,0 +1,110 @@
+<header class="tm-navbar sticky-top px-3 px-md-4 d-flex align-items-center justify-content-between gap-2">
+  <div class="d-flex align-items-center gap-2 flex-shrink-0">
+    <button type="button" class="btn-tm-ghost d-md-none px-0" style="width: 38px; height: 38px;"
+            (click)="toggleSidebar.emit()" title="Menú">
+      <i class="bi bi-list fs-4"></i>
+    </button>
+
+    <a routerLink="/" class="d-flex align-items-center gap-2 text-decoration-none">
+      <div class="rounded-circle d-flex align-items-center justify-content-center"
+           style="width: 36px; height: 36px; background: var(--tm-primary-soft); color: var(--tm-primary);">
+        <i class="bi bi-stars fs-5"></i>
+      </div>
+      <span class="fw-bold d-none d-sm-inline" style="color: var(--tm-text); letter-spacing: -0.02em;">
+        Trixie Music
+      </span>
+    </a>
+  </div>
+
+  <div class="position-relative flex-grow-1 mx-1 mx-md-4" style="max-width: 480px;">
+    <div class="d-flex align-items-center px-3"
+         style="height: 38px; background: var(--tm-surface-low); border: 1px solid var(--tm-border); border-radius: 9999px;">
+      <i class="bi bi-search text-muted me-2"></i>
+      <input type="text"
+             class="form-control border-0 bg-transparent shadow-none p-0 text-light"
+             style="font-size: 0.88rem;"
+             placeholder="Buscar canciones, artistas o álbumes..."
+             [ngModel]="searchQuery()"
+             (ngModelChange)="onInput($event)"
+             (focus)="showDropdown.set(true)"
+             (blur)="closeDropdownDelayed()"
+             (keyup.enter)="submitSearch('all')">
+
+      @if (searchQuery()) {
+        <button type="button" class="btn btn-sm p-0 text-muted border-0 ms-1" (click)="clearSearch()" title="Limpiar">
+          <i class="bi bi-x-circle-fill"></i>
+        </button>
+      }
+    </div>
+
+    @if (showDropdown() && searchQuery().trim().length > 0) {
+      <div class="position-absolute start-0 end-0 mt-2 p-2 shadow-lg"
+           style="background: var(--tm-surface-high); border: 1px solid var(--tm-border); border-radius: var(--tm-radius-md); z-index: 1055;">
+
+        <button type="button"
+                class="w-100 btn btn-sm text-start d-flex align-items-center justify-content-between py-2 px-2 rounded-2 text-light"
+                (mousedown)="submitSearch('songs')">
+          <span class="text-truncate">
+            <i class="bi bi-music-note-beamed me-2" style="color: var(--tm-primary);"></i>
+            Buscar <strong>"{{ searchQuery().trim() }}"</strong> en Canciones
+          </span>
+          <small class="text-muted ms-2">Canciones</small>
+        </button>
+
+        <button type="button"
+                class="w-100 btn btn-sm text-start d-flex align-items-center justify-content-between py-2 px-2 rounded-2 text-light"
+                (mousedown)="submitSearch('artists')">
+          <span class="text-truncate">
+            <i class="bi bi-person-badge me-2" style="color: var(--tm-secondary);"></i>
+            Buscar <strong>"{{ searchQuery().trim() }}"</strong> en Artistas
+          </span>
+          <small class="text-muted ms-2">Artistas</small>
+        </button>
+
+        <button type="button"
+                class="w-100 btn btn-sm text-start d-flex align-items-center justify-content-between py-2 px-2 rounded-2 text-light"
+                (mousedown)="submitSearch('albums')">
+          <span class="text-truncate">
+            <i class="bi bi-disc me-2" style="color: var(--tm-gem);"></i>
+            Buscar <strong>"{{ searchQuery().trim() }}"</strong> en Álbumes
+          </span>
+          <small class="text-muted ms-2">Álbumes</small>
+        </button>
+
+        @if (suggestedSongs().length > 0 || suggestedArtists().length > 0) {
+          <hr class="my-1" style="border-color: var(--tm-border);">
+          <small class="text-muted px-2 d-block mb-1" style="font-size: 0.72rem;">Sugerencias directas</small>
+
+          @for (song of suggestedSongs(); track song.id) {
+            <button type="button"
+                    class="w-100 btn btn-sm text-start d-flex align-items-center gap-2 py-1 px-2 rounded-2 text-light"
+                    (mousedown)="submitSearch('songs', song.name)">
+              <i class="bi bi-play-circle-fill" style="color: var(--tm-primary);"></i>
+              <span class="text-truncate">{{ song.name }}</span>
+              <small class="text-muted ms-auto text-truncate">{{ song.artistName }}</small>
+            </button>
+          }
+
+          @for (art of suggestedArtists(); track art.id) {
+            <button type="button"
+                    class="w-100 btn btn-sm text-start d-flex align-items-center gap-2 py-1 px-2 rounded-2 text-light"
+                    (mousedown)="submitSearch('artists', art.name)">
+              <i class="bi bi-person-circle" style="color: var(--tm-secondary);"></i>
+              <span class="text-truncate">{{ art.name }}</span>
+              <small class="text-muted ms-auto">Artista</small>
+            </button>
+          }
+        }
+      </div>
+    }
+  </div>
+
+  <div class="d-flex align-items-center gap-2 flex-shrink-0">
+    @if (authService.isAdmin()) {
+      <a routerLink="/admin" class="btn-tm-magic text-decoration-none px-2 px-md-3" title="Panel de Administración">
+        <i class="bi bi-shield-lock"></i>
+        <span class="d-none d-lg-inline">Admin</span>
+      </a>
+    }
+  </div>
+</header>

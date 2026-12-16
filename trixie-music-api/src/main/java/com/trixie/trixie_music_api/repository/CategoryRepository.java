@@ -19,14 +19,14 @@ public interface CategoryRepository extends JpaRepository<Category, UUID> {
         SELECT new com.trixie.trixie_music_api.dto.response.CategorySelectResponse(c.id, c.name)
         FROM Category c
         WHERE c.active = true
-        AND (:search IS NULL OR LOWER(c.name) LIKE LOWER(CONCAT('%', :search, '%')))
+        AND (CAST(:search AS string) IS NULL OR LOWER(c.name) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))
         ORDER BY c.name ASC
     """)
     List<CategorySelectResponse> findActiveForSelect(@Param("search") String search);
 
     @Query("""
         SELECT c FROM Category c
-        WHERE (:search IS NULL OR LOWER(c.name) LIKE LOWER(CONCAT('%', :search, '%')))
+        WHERE (CAST(:search AS string) IS NULL OR LOWER(c.name) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))
         AND (:active IS NULL OR c.active = :active)
         ORDER BY c.name ASC
     """)

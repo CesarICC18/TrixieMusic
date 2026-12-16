@@ -224,47 +224,44 @@ public class PlayListServiceImpl implements PlayListService {
             throw new IllegalArgumentException("La playlist no tiene canciones disponibles para descargar");
         }
 
-        List<ZipSongItem> itemsToZip = entries.stream()
-                .map(pls -> {
-                    Song song = pls.getSong();
-                    String rawName = String.format("%02d - %s - %s.mp3",
-                            pls.getPosition(), song.getArtist().getName(), song.getName());
-                    String safeName = rawName.replaceAll("[\\\\/:*?\"<>|]", "_");
-                    return new ZipSongItem(song.getSongRoute(), safeName);
-                })
-                .toList();
-
         String safeZipName = playList.getName().replaceAll("[\\\\/:*?\"<>|]", "_") + ".zip";
 
-        StreamingResponseBody streamBody = outputStream -> {
+        try (java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+             ZipOutputStream zipOut = new ZipOutputStream(baos)) {
+
             Set<String> usedEntryNames = new HashSet<>();
-            try (ZipOutputStream zipOut = new ZipOutputStream(outputStream)) {
-                for (ZipSongItem item : itemsToZip) {
-                    Path audioPath = fileStorageUtil.resolveAudioPath(item.songRoute());
-                    if (!Files.exists(audioPath)) {
-                        continue;
-                    }
-
-                    String entryName = item.fileName();
-                    int duplicateCounter = 1;
-                    while (!usedEntryNames.add(entryName)) {
-                        entryName = item.fileName().replace(".mp3", " (" + duplicateCounter++ + ").mp3");
-                    }
-
-                    zipOut.putNextEntry(new ZipEntry(entryName));
-                    try (InputStream fileIn = Files.newInputStream(audioPath)) {
-                        fileIn.transferTo(zipOut);
-                    }
-                    zipOut.closeEntry();
+            for (PlayListSong pls : entries) {
+                Song song = pls.getSong();
+                Path audioPath = fileStorageUtil.resolveAudioPath(song.getSongRoute());
+                if (!Files.exists(audioPath)) {
+                    continue;
                 }
-                zipOut.finish();
-            }
-        };
 
-        return PlayListZipDownloadResponse.builder()
-                .fileName(safeZipName)
-                .streamBody(streamBody)
-                .build();
+                String rawName = String.format("%02d - %s - %s.mp3",
+                        pls.getPosition(), song.getArtist().getName(), song.getName());
+                String baseSafeName = rawName.replaceAll("[\\\\/:*?\"<>|]", "_");
+
+                String entryName = baseSafeName;
+                int duplicateCounter = 1;
+                while (!usedEntryNames.add(entryName)) {
+                    entryName = baseSafeName.replace(".mp3", " (" + duplicateCounter++ + ").mp3");
+                }
+
+                zipOut.putNextEntry(new ZipEntry(entryName));
+                Files.copy(audioPath, zipOut);
+                zipOut.closeEntry();
+            }
+
+            zipOut.finish();
+            byte[] zipBytes = baos.toByteArray();
+
+            return PlayListZipDownloadResponse.builder()
+                    .fileName(safeZipName)
+                    .streamBody(outputStream -> outputStream.write(zipBytes))
+                    .build();
+        } catch (java.io.IOException e) {
+            throw new RuntimeException("Error al generar el archivo ZIP de la playlist", e);
+        }
     }
 
     private record ZipSongItem(String songRoute, String fileName) {}

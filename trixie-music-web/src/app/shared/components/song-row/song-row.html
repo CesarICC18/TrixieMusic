@@ -1,0 +1,62 @@
+<div class="tm-card tm-card-hover p-2 px-3 d-flex align-items-center justify-content-between gap-3">
+  <div class="d-flex align-items-center gap-3 overflow-hidden">
+    @if (trackNumber !== undefined) {
+      <span class="text-muted small text-center flex-shrink-0" style="width: 22px;">{{ trackNumber }}</span>
+    }
+
+    @if (showCover) {
+      <div class="rounded-2 overflow-hidden d-flex align-items-center justify-content-center flex-shrink-0"
+           style="width: 44px; height: 44px; background: var(--tm-surface-high); color: var(--tm-primary);">
+        @if (getImageUrl(song.coverRoute)) {
+          <img [src]="getImageUrl(song.coverRoute)" [alt]="song.name" class="w-100 h-100 object-fit-cover">
+        } @else {
+          <i class="bi bi-music-note-beamed"></i>
+        }
+      </div>
+    }
+
+    <div class="overflow-hidden">
+      <div class="fw-semibold text-truncate"
+           [style.color]="playerService.currentSong()?.id === song.id ? 'var(--tm-primary)' : 'var(--tm-text)'">
+        {{ song.name }}
+      </div>
+            <small class="text-muted d-block text-truncate">
+        <a [routerLink]="['/artist', song.artistId]" class="text-muted text-decoration-none">{{ song.artistName }}</a>
+        @if (song.albumName && song.albumId) {
+          · <a [routerLink]="['/album', song.albumId]" class="text-muted text-decoration-none">{{ song.albumName }}</a>
+        } @else if (song.albumName) {
+          · {{ song.albumName }}
+        }
+      </small>
+    </div>
+  </div>
+
+    <div class="d-flex align-items-center gap-2 flex-shrink-0">
+    <button type="button" class="tm-fav-btn" (click)="onToggleLike($event)" title="Me gusta">
+      @if (isSongLiked()) {
+        <i class="bi bi-heart-fill tm-icon-star"></i>
+      } @else {
+        <i class="bi bi-heart text-muted"></i>
+      }
+    </button>
+
+    <button type="button" class="tm-fav-btn" [disabled]="isDownloading()" (click)="onDownload($event)" title="Descargar MP3">
+      @if (isDownloading()) {
+        <span class="spinner-border spinner-border-sm text-muted"></span>
+      } @else {
+        <i class="bi bi-download text-muted"></i>
+      }
+    </button>
+
+    <small class="text-muted mx-1" style="font-size: 0.8rem;">{{ formatDuration(song.durationSeconds) }}</small>
+
+    <button type="button" class="btn-tm-primary px-0" style="width: 34px; height: 34px;"
+            (click)="onPlay()" title="Reproducir">
+      @if (playerService.currentSong()?.id === song.id && playerService.isPlaying()) {
+        <i class="bi bi-pause-fill" style="font-size: 1.15rem;"></i>
+      } @else {
+        <i class="bi bi-play-fill" style="font-size: 1.15rem;"></i>
+      }
+    </button>
+  </div>
+</div>

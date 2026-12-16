@@ -1,5 +1,6 @@
 package com.trixie.trixie_music_api.controller;
 
+import com.trixie.trixie_music_api.annotation.Auditar;
 import com.trixie.trixie_music_api.dto.request.SongArtistFilterRequest;
 import com.trixie.trixie_music_api.dto.request.SongRequest;
 import com.trixie.trixie_music_api.dto.request.SongUpdateRequest;
@@ -8,6 +9,8 @@ import com.trixie.trixie_music_api.dto.response.SongAdminItemResponse;
 import com.trixie.trixie_music_api.dto.response.SongCardResponse;
 import com.trixie.trixie_music_api.dto.response.SongDownloadResponse;
 import com.trixie.trixie_music_api.dto.response.SongSelectResponse;
+import com.trixie.trixie_music_api.model.enums.AuditAction;
+import com.trixie.trixie_music_api.model.enums.AuditEntity;
 import com.trixie.trixie_music_api.service.SongService;
 import com.trixie.trixie_music_api.util.JSendResponse;
 import jakarta.validation.Valid;
@@ -128,6 +131,7 @@ public class SongController {
 
     @PostMapping(value = "/admin", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ADMIN')")
+    @Auditar(action = AuditAction.CREATE, entity = AuditEntity.SONG, detail = "Canción subida")
     public ResponseEntity<JSendResponse<SongAdminDetailResponse>> createSong(
             @Valid @ModelAttribute SongRequest request) {
         SongAdminDetailResponse created = songService.createSong(request);
@@ -137,6 +141,7 @@ public class SongController {
 
     @PutMapping(value = "/admin/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ADMIN')")
+    @Auditar(action = AuditAction.UPDATE, entity = AuditEntity.SONG, detail = "Canción actualizada")
     public ResponseEntity<JSendResponse<SongAdminDetailResponse>> updateSong(
             @PathVariable UUID id,
             @Valid @ModelAttribute SongUpdateRequest request) {
@@ -146,6 +151,7 @@ public class SongController {
 
     @PatchMapping("/admin/{id}/toggle-status")
     @PreAuthorize("hasRole('ADMIN')")
+    @Auditar(action = AuditAction.UPDATE, entity = AuditEntity.SONG, detail = "Estado de canción cambiado")
     public ResponseEntity<JSendResponse<String>> toggleSongStatus(@PathVariable UUID id) {
         songService.toggleSongStatus(id);
         return ResponseEntity.ok(JSendResponse.success(
@@ -154,6 +160,7 @@ public class SongController {
 
     @DeleteMapping("/admin/{id}")
     @PreAuthorize("hasRole('ADMIN')")
+    @Auditar(action = AuditAction.DELETE, entity = AuditEntity.SONG, detail = "Canción eliminada definitivamente")
     public ResponseEntity<JSendResponse<String>> deleteSong(@PathVariable UUID id) {
         songService.deleteSong(id);
         return ResponseEntity.ok(JSendResponse.success(
@@ -162,6 +169,7 @@ public class SongController {
 
     @PatchMapping("/admin/{songId}/assign-album/{albumId}")
     @PreAuthorize("hasRole('ADMIN')")
+    @Auditar(action = AuditAction.UPDATE, entity = AuditEntity.SONG, detail = "Canción vinculada a álbum")
     public ResponseEntity<JSendResponse<String>> assignSongToAlbum(
             @PathVariable UUID songId,
             @PathVariable UUID albumId) {
@@ -172,6 +180,7 @@ public class SongController {
 
     @PatchMapping("/admin/{songId}/remove-album")
     @PreAuthorize("hasRole('ADMIN')")
+    @Auditar(action = AuditAction.UPDATE, entity = AuditEntity.SONG, detail = "Canción desvinculada de álbum")
     public ResponseEntity<JSendResponse<String>> removeSongFromAlbum(@PathVariable UUID songId) {
         songService.removeSongFromAlbum(songId);
         return ResponseEntity.ok(JSendResponse.success(

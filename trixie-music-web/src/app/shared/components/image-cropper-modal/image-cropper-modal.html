@@ -1,0 +1,35 @@
+<div class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
+     style="background: rgba(12, 14, 22, 0.82); z-index: 1060;">
+  <div class="tm-card p-3 p-md-4 w-100" style="max-width: 460px;">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="mb-0">{{ title }}</h5>
+      <button type="button" class="btn-tm-ghost px-0" style="width: 32px; height: 32px;" (click)="cancelled.emit()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="rounded-3 d-flex align-items-center justify-content-center mb-3 p-2"
+         style="background: var(--tm-surface-low);">
+      <image-cropper
+        style="max-height: 320px;"
+        [imageChangedEvent]="imageEvent"
+        [maintainAspectRatio]="true"
+        [containWithinAspectRatio]="true"
+        [aspectRatio]="1 / 1"
+        [roundCropper]="roundCropper"
+        [resizeToWidth]="600"
+        format="webp"
+        (imageCropped)="onImageCropped($event)">
+      </image-cropper>
+    </div>
+
+    <p class="text-muted small text-center mb-3">
+      Arrastra o redimensiona el recuadro para elegir la zona visible
+    </p>
+
+    <div class="d-flex justify-content-end gap-2">
+      <button type="button" class="btn-tm-ghost" (click)="cancelled.emit()">Cancelar</button>
+      <button type="button" class="btn-tm-primary" (click)="confirmCrop()">Aplicar recorte</button>
+    </div>
+  </div>
+</div>

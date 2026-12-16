@@ -1,11 +1,14 @@
 package com.trixie.trixie_music_api.controller;
 
+import com.trixie.trixie_music_api.annotation.Auditar;
 import com.trixie.trixie_music_api.dto.request.ArtistFilterRequest;
 import com.trixie.trixie_music_api.dto.request.ArtistRequest;
 import com.trixie.trixie_music_api.dto.response.ArtistAdminResponse;
 import com.trixie.trixie_music_api.dto.response.ArtistCardResponse;
 import com.trixie.trixie_music_api.dto.response.ArtistPublicHeaderResponse;
 import com.trixie.trixie_music_api.dto.response.ArtistSelectResponse;
+import com.trixie.trixie_music_api.model.enums.AuditAction;
+import com.trixie.trixie_music_api.model.enums.AuditEntity;
 import com.trixie.trixie_music_api.service.ArtistService;
 import com.trixie.trixie_music_api.util.JSendResponse;
 import jakarta.validation.Valid;
@@ -26,7 +29,7 @@ import java.util.UUID;
 public class ArtistController {
 
     private final ArtistService artistService;
-    
+
     @GetMapping("/search")
     public ResponseEntity<JSendResponse<Page<ArtistCardResponse>>> searchPublicArtists(
             @RequestParam(required = false) String query,
@@ -61,6 +64,7 @@ public class ArtistController {
         boolean isFavorite = artistService.toggleFavoriteArtist(id);
         return ResponseEntity.ok(JSendResponse.success(isFavorite));
     }
+
     @GetMapping("/admin")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<JSendResponse<Page<ArtistAdminResponse>>> getAllArtistsAdmin(
@@ -79,6 +83,7 @@ public class ArtistController {
 
     @PostMapping(value = "/admin", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ADMIN')")
+    @Auditar(action = AuditAction.CREATE, entity = AuditEntity.ARTIST, detail = "Artista creado")
     public ResponseEntity<JSendResponse<ArtistAdminResponse>> createArtist(
             @Valid @ModelAttribute ArtistRequest request) {
         ArtistAdminResponse created = artistService.createArtist(request);
@@ -88,6 +93,7 @@ public class ArtistController {
 
     @PutMapping(value = "/admin/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasRole('ADMIN')")
+    @Auditar(action = AuditAction.UPDATE, entity = AuditEntity.ARTIST, detail = "Artista actualizado")
     public ResponseEntity<JSendResponse<ArtistAdminResponse>> updateArtist(
             @PathVariable UUID id,
             @Valid @ModelAttribute ArtistRequest request) {
@@ -97,6 +103,7 @@ public class ArtistController {
 
     @PatchMapping("/admin/{id}/toggle-status")
     @PreAuthorize("hasRole('ADMIN')")
+    @Auditar(action = AuditAction.UPDATE, entity = AuditEntity.ARTIST, detail = "Estado de artista cambiado")
     public ResponseEntity<JSendResponse<String>> toggleArtistStatus(@PathVariable UUID id) {
         artistService.toggleArtistStatus(id);
         return ResponseEntity.ok(JSendResponse.success(

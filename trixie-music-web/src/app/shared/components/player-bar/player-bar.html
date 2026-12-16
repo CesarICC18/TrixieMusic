@@ -1,0 +1,87 @@
+<footer class="tm-player-bar fixed-bottom px-3 px-md-4 d-flex align-items-center justify-content-between gap-2">
+  <div class="d-flex align-items-center gap-3 overflow-hidden" style="width: 28%; min-width: 140px;">
+    @if (player.currentSong(); as song) {
+      <div class="rounded-2 overflow-hidden d-flex align-items-center justify-content-center flex-shrink-0"
+           style="width: 46px; height: 46px; background: var(--tm-surface-high); color: var(--tm-primary);">
+        @if (player.getCoverUrl(song)) {
+          <img [src]="player.getCoverUrl(song)" [alt]="song.name" class="w-100 h-100 object-fit-cover">
+        } @else {
+          <i class="bi bi-music-note-beamed fs-5"></i>
+        }
+      </div>
+
+      <div class="overflow-hidden">
+        <div class="fw-semibold text-truncate small" style="color: var(--tm-text);">{{ song.name }}</div>
+        <a [routerLink]="['/artist', song.artistId]" class="text-muted text-decoration-none d-block text-truncate"
+           style="font-size: 0.76rem;">
+          {{ song.artistName }}
+        </a>
+      </div>
+    } @else {
+      <div class="rounded-2 d-flex align-items-center justify-content-center flex-shrink-0"
+           style="width: 46px; height: 46px; background: var(--tm-surface-high); color: var(--tm-text-muted);">
+        <i class="bi bi-music-note-beamed fs-5"></i>
+      </div>
+      <div class="overflow-hidden">
+        <div class="small text-muted text-truncate">Sin reproducción</div>
+        <small class="text-muted d-block text-truncate" style="font-size: 0.72rem;">Elige una canción para escuchar</small>
+      </div>
+    }
+  </div>
+
+  <div class="d-flex flex-column align-items-center flex-grow-1" style="max-width: 520px;">
+    <div class="d-flex align-items-center gap-3 mb-1">
+      <button type="button" class="tm-player-icon-btn"
+              [style.color]="player.isShuffle() ? 'var(--tm-primary)' : 'var(--tm-text-muted)'"
+              (click)="player.toggleShuffle()" title="Aleatorio">
+        <i class="bi bi-shuffle"></i>
+      </button>
+
+      <button type="button" class="tm-player-icon-btn text-light" (click)="player.previous()" title="Anterior">
+        <i class="bi bi-skip-start-fill fs-5"></i>
+      </button>
+
+      <button type="button" class="btn-tm-primary px-0" style="width: 38px; height: 38px;"
+              [disabled]="!player.currentSong()" (click)="player.togglePlay()" title="Reproducir / Pausar">
+        <i class="bi" [class.bi-pause-fill]="player.isPlaying()" [class.bi-play-fill]="!player.isPlaying()" style="font-size: 1.25rem;"></i>
+      </button>
+
+      <button type="button" class="tm-player-icon-btn text-light" (click)="player.next()" title="Siguiente">
+        <i class="bi bi-skip-end-fill fs-5"></i>
+      </button>
+
+      <button type="button" class="tm-player-icon-btn"
+              [style.color]="player.repeatMode() !== 'none' ? 'var(--tm-primary)' : 'var(--tm-text-muted)'"
+              (click)="player.cycleRepeat()" title="Repetir">
+        <i class="bi" [class.bi-repeat-1]="player.repeatMode() === 'one'" [class.bi-repeat]="player.repeatMode() !== 'one'"></i>
+      </button>
+    </div>
+
+    <div class="d-flex align-items-center gap-2 w-100">
+      <small class="text-muted" style="font-size: 0.72rem; min-width: 34px; text-align: right;">
+        {{ player.formatTime(player.currentTime()) }}
+      </small>
+      <input type="range" class="tm-progress-range flex-grow-1"
+             min="0" [max]="player.duration() || 100" [value]="player.currentTime()"
+             [disabled]="!player.currentSong()"
+             [style.--progress]="(player.duration() ? (player.currentTime() / player.duration()) * 100 : 0) + '%'"
+             (input)="player.seekTo(+$any($event.target).value)">
+      <small class="text-muted" style="font-size: 0.72rem; min-width: 34px;">
+        {{ player.formatTime(player.duration()) }}
+      </small>
+    </div>
+  </div>
+
+  <div class="d-none d-md-flex align-items-center justify-content-end gap-2" style="width: 28%;">
+    <button type="button" class="btn btn-sm border-0 p-1 text-light" (click)="player.toggleMute()" title="Silenciar">
+      <i class="bi"
+         [class.bi-volume-mute-fill]="player.isMuted() || player.volume() === 0"
+         [class.bi-volume-down-fill]="!player.isMuted() && player.volume() > 0 && player.volume() <= 0.5"
+         [class.bi-volume-up-fill]="!player.isMuted() && player.volume() > 0.5"></i>
+    </button>
+    <input type="range" class="tm-volume-range" style="width: 100px;"
+           min="0" max="1" step="0.02" [value]="player.isMuted() ? 0 : player.volume()"
+           [style.--vol]="((player.isMuted() ? 0 : player.volume()) * 100) + '%'"
+           (input)="player.setVolume(+$any($event.target).value)">
+  </div>
+</footer>

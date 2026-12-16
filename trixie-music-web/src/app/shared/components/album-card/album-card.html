@@ -1,0 +1,96 @@
+<div class="tm-card tm-album-morph h-100"
+     [class.tm-card-hover]="!expanded()"
+     [class.is-expanded]="expanded()"
+     [style.cursor]="expanded() ? 'default' : 'pointer'"
+     (click)="!expanded() && toggleExpand($event)">
+
+  @if (!expanded()) {
+    <button type="button" class="tm-fav-btn position-absolute top-0 end-0 m-2"
+            style="z-index: 2;" (click)="onToggleFavorite($event)" title="Favorito">
+      @if (isFav()) {
+        <i class="bi bi-star-fill tm-icon-star"></i>
+      } @else {
+        <i class="bi bi-star text-muted"></i>
+      }
+    </button>
+  }
+
+  <div class="tm-album-body">
+    <div class="tm-album-cover-box mx-auto mx-md-0">
+      @if (getImageUrl(album.coverRoute)) {
+        <img [src]="getImageUrl(album.coverRoute)" [alt]="album.name" class="w-100 h-100 object-fit-cover">
+      } @else {
+        <div class="w-100 h-100 d-flex align-items-center justify-content-center">
+          <i class="bi bi-disc fs-1" style="color: var(--tm-secondary);"></i>
+        </div>
+      }
+    </div>
+
+    <div class="flex-grow-1 overflow-hidden w-100">
+      <div class="d-flex align-items-center justify-content-between gap-2"
+           [class.pb-2]="expanded()"
+           [class.mb-2]="expanded()"
+           [class.border-bottom]="expanded()"
+           [style.border-color]="expanded() ? 'var(--tm-border)' : 'transparent'">
+        <div class="overflow-hidden">
+          <div class="fw-semibold text-truncate" [class.fs-4]="expanded()" [class.small]="!expanded()">
+            {{ album.name }}
+          </div>
+          @if (showArtist) {
+            <a [routerLink]="['/artist', album.artistId]" (click)="$event.stopPropagation()"
+               class="text-muted text-decoration-none d-block text-truncate" style="font-size: 0.78rem;">
+              {{ album.artistName }}
+            </a>
+          }
+        </div>
+
+        @if (expanded()) {
+          <div class="d-flex align-items-center gap-2 flex-shrink-0">
+            <button type="button" class="tm-fav-btn" (click)="onToggleFavorite($event)" title="Favorito">
+              @if (isFav()) {
+                <i class="bi bi-star-fill tm-icon-star"></i>
+              } @else {
+                <i class="bi bi-star text-muted"></i>
+              }
+            </button>
+
+            <button type="button" class="btn-tm-magic px-0" style="width: 34px; height: 34px;"
+                    [disabled]="songs().length === 0"
+                    (click)="playerService.playShuffled(songs())"
+                    title="Reproducir aleatoriamente">
+              <i class="bi bi-shuffle"></i>
+            </button>
+
+            <button type="button" class="btn-tm-primary px-0" style="width: 34px; height: 34px;"
+                    [disabled]="songs().length === 0"
+                    (click)="playerService.playSong(songs()[0], songs())"
+                    title="Reproducir álbum">
+              <i class="bi bi-play-fill fs-5"></i>
+            </button>
+
+            <button type="button" class="btn-tm-ghost px-0" style="width: 34px; height: 34px;"
+                    (click)="toggleExpand($event)" title="Contraer">
+              <i class="bi bi-chevron-up"></i>
+            </button>
+          </div>
+        }
+      </div>
+
+      <div class="tm-album-tracks-collapse">
+        <div class="tm-album-tracks-inner">
+          @if (isLoadingSongs()) {
+            <div class="text-muted small py-2">Cargando canciones...</div>
+          } @else {
+            <div class="tm-album-tracks-scroll d-flex flex-column gap-2 pt-1">
+              @for (track of songs(); track track.id; let i = $index) {
+                <app-song-row [song]="track" [queue]="songs()" [showCover]="false" [trackNumber]="i + 1" />
+              } @empty {
+                <div class="text-muted small py-2">Este álbum aún no tiene canciones.</div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

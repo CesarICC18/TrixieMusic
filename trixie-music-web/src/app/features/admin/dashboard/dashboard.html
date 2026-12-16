@@ -1,0 +1,169 @@
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h2 class="mb-1">Panel General</h2>
+    <p class="text-muted small mb-0">Métricas del catálogo, almacenamiento y audiencia</p>
+  </div>
+  <button type="button" class="btn-tm-ghost" (click)="loadDashboard(); loadZeroPlaySongs(0)">
+    <i class="bi bi-arrow-clockwise"></i> Actualizar
+  </button>
+</div>
+
+@if (isLoading()) {
+  <div class="d-flex justify-content-center py-5">
+    <div class="spinner-border" style="color: var(--tm-primary);" role="status"></div>
+  </div>
+} @else if (stats(); as s) {
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+      <div class="tm-card p-3 h-100 d-flex align-items-center justify-content-between">
+        <div>
+          <small class="text-muted d-block">Usuarios Activos</small>
+          <span class="tm-title fs-3 fw-bold">{{ s.totalActiveUsers }}</span>
+        </div>
+        <div class="rounded-circle d-flex align-items-center justify-content-center"
+             style="width: 44px; height: 44px; background: var(--tm-primary-soft); color: var(--tm-primary);">
+          <i class="bi bi-people fs-5"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+      <div class="tm-card p-3 h-100 d-flex align-items-center justify-content-between">
+        <div>
+          <small class="text-muted d-block">Artistas Activos</small>
+          <span class="tm-title fs-3 fw-bold">{{ s.totalActiveArtists }}</span>
+        </div>
+        <div class="rounded-circle d-flex align-items-center justify-content-center"
+             style="width: 44px; height: 44px; background: var(--tm-secondary-soft); color: var(--tm-secondary);">
+          <i class="bi bi-mic fs-5"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+      <div class="tm-card p-3 h-100 d-flex align-items-center justify-content-between">
+        <div>
+          <small class="text-muted d-block">Álbumes Activos</small>
+          <span class="tm-title fs-3 fw-bold">{{ s.totalActiveAlbums }}</span>
+        </div>
+        <div class="rounded-circle d-flex align-items-center justify-content-center"
+             style="width: 44px; height: 44px; background: rgba(120, 203, 189, 0.14); color: var(--tm-gem);">
+          <i class="bi bi-disc fs-5"></i>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+      <div class="tm-card p-3 h-100 d-flex align-items-center justify-content-between">
+        <div>
+          <small class="text-muted d-block">Canciones Activas</small>
+          <span class="tm-title fs-3 fw-bold">{{ s.totalActiveSongs }}</span>
+        </div>
+        <div class="rounded-circle d-flex align-items-center justify-content-center"
+             style="width: 44px; height: 44px; background: rgba(232, 219, 139, 0.14); color: var(--tm-star);">
+          <i class="bi bi-music-note-beamed fs-5"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tm-card p-3 p-md-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+      <h4 class="mb-0"><i class="bi bi-hdd me-2" style="color: var(--tm-primary);"></i>Almacenamiento del Servidor</h4>
+      <span class="tm-badge-magic">Catálogo MP3: {{ s.catalogAudioSizeMb }} MB</span>
+    </div>
+
+    <div class="d-flex justify-content-between small text-muted mb-1">
+      <span>Usado: <strong class="text-light">{{ s.diskUsedGb }} GB</strong> ({{ diskUsedPercent() }}%)</span>
+      <span>Libre: <strong style="color: var(--tm-gem);">{{ s.diskFreeGb }} GB</strong> de {{ s.diskTotalGb }} GB</span>
+    </div>
+
+    <div class="progress" style="height: 10px; background-color: var(--tm-surface-low); border-radius: var(--tm-radius-pill);">
+      <div class="progress-bar" [style.width.%]="diskUsedPercent()"
+           style="background: linear-gradient(90deg, var(--tm-primary), var(--tm-secondary));"></div>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-lg-7">
+      <div class="tm-card p-3 p-md-4 h-100">
+        <h4 class="mb-3">Top 10 Canciones Más Escuchadas</h4>
+        @if (!hasTopSongs()) {
+          <div class="text-center text-muted py-5 small">Aún no hay reproducciones registradas.</div>
+        } @else {
+          <div style="height: 290px;">
+            <canvas #topSongsCanvas></canvas>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-5">
+      <div class="tm-card p-3 p-md-4 h-100">
+        <h4 class="mb-3">Canciones por Categoría</h4>
+        @if (!hasCategorySongs()) {
+          <div class="text-center text-muted py-5 small">Aún no hay categorías con canciones.</div>
+        } @else {
+          <div style="height: 290px;">
+            <canvas #categoriesCanvas></canvas>
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="tm-card p-3 p-md-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h4 class="mb-0">Canciones sin Reproducciones</h4>
+      <span class="tm-badge-gem">{{ zeroTotalElements() }} en total</span>
+    </div>
+
+    @if (zeroPlaySongs().length === 0) {
+      <div class="text-center text-muted py-4 small">Todas las canciones tienen al menos una reproducción.</div>
+    } @else {
+      <div class="table-responsive">
+        <table class="table table-dark table-hover align-middle mb-0" style="--bs-table-bg: transparent;">
+          <thead>
+            <tr class="text-muted small">
+              <th>Canción</th>
+              <th>Artista</th>
+              <th>Álbum</th>
+              <th>Peso</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (song of zeroPlaySongs(); track song.songId) {
+              <tr>
+                <td class="fw-medium">{{ song.name }}</td>
+                <td class="text-muted small">{{ song.artistName }}</td>
+                <td class="text-muted small">{{ song.albumName || 'Single' }}</td>
+                <td class="small">{{ song.fileSizeMb }} MB</td>
+                <td>
+                  <span class="badge" [style.background]="song.active ? 'rgba(120, 203, 189, 0.16)' : 'rgba(229, 140, 150, 0.16)'"
+                        [style.color]="song.active ? 'var(--tm-gem)' : 'var(--tm-danger)'">
+                    {{ song.active ? 'Activa' : 'Inactiva' }}
+                  </span>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      @if (zeroTotalPages() > 1) {
+        <div class="d-flex justify-content-end align-items-center gap-2 mt-3">
+          <button type="button" class="btn-tm-ghost" [disabled]="zeroPage() === 0"
+                  (click)="loadZeroPlaySongs(zeroPage() - 1)">
+            <i class="bi bi-chevron-left"></i>
+          </button>
+          <span class="small text-muted">Página {{ zeroPage() + 1 }} de {{ zeroTotalPages() }}</span>
+          <button type="button" class="btn-tm-ghost" [disabled]="zeroPage() + 1 >= zeroTotalPages()"
+                  (click)="loadZeroPlaySongs(zeroPage() + 1)">
+            <i class="bi bi-chevron-right"></i>
+          </button>
+        </div>
+      }
+    }
+  </div>
+}

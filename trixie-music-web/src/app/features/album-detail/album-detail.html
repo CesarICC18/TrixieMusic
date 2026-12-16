@@ -1,0 +1,70 @@
+@if (isLoading()) {
+  <div class="text-center py-5">
+    <div class="spinner-border" style="color: var(--tm-primary);"></div>
+  </div>
+} @else if (album(); as alb) {
+  <div class="tm-card p-4 mb-4 d-flex flex-column flex-sm-row align-items-center gap-4">
+    <div class="rounded-3 overflow-hidden flex-shrink-0 d-flex align-items-center justify-content-center"
+         style="width: 145px; height: 145px; background: var(--tm-surface-high); border: 2px solid var(--tm-secondary);">
+      @if (getImageUrl(alb.coverRoute)) {
+        <img [src]="getImageUrl(alb.coverRoute)" [alt]="alb.name" class="w-100 h-100 object-fit-cover">
+      } @else {
+        <i class="bi bi-disc" style="font-size: 3.5rem; color: var(--tm-secondary);"></i>
+      }
+    </div>
+
+    <div class="text-center text-sm-start flex-grow-1 overflow-hidden">
+      <span class="badge rounded-pill mb-2" style="background: var(--tm-primary-soft); color: var(--tm-primary);">
+        Álbum
+      </span>
+      <h1 class="mb-1 text-truncate">{{ alb.name }}</h1>
+      <p class="mb-3">
+        <a [routerLink]="['/artist', alb.artistId]" class="text-muted text-decoration-none fw-semibold">
+          {{ alb.artistName }}
+        </a>
+        <span class="text-muted small"> · {{ songs().length }} {{ songs().length === 1 ? 'canción' : 'canciones' }}</span>
+      </p>
+
+      <div class="d-flex flex-wrap justify-content-center justify-content-sm-start align-items-center gap-2">
+        <button type="button" class="btn-tm-primary px-4"
+                [disabled]="songs().length === 0"
+                (click)="playerService.playSong(songs()[0], songs())">
+          <i class="bi bi-play-fill fs-5"></i> Reproducir
+        </button>
+
+        <button type="button" class="btn-tm-magic px-3"
+                [disabled]="songs().length === 0"
+                (click)="playerService.playShuffled(songs())"
+                title="Reproducir aleatoriamente">
+          <i class="bi bi-shuffle"></i> Aleatorio
+        </button>
+
+        <button type="button" class="btn-tm-ghost px-3" (click)="toggleFavorite()">
+          @if (isFav()) {
+            <i class="bi bi-star-fill tm-icon-star"></i> En favoritos
+          } @else {
+            <i class="bi bi-star text-muted"></i> Añadir a favoritos
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <section>
+    @if (songs().length === 0) {
+      <div class="tm-card p-4 text-center text-muted small">
+        Este álbum aún no tiene canciones publicadas.
+      </div>
+    } @else {
+      <div class="d-flex flex-column gap-2">
+        @for (song of songs(); track song.id; let i = $index) {
+          <app-song-row [song]="song" [queue]="songs()" [showCover]="false" [trackNumber]="i + 1" />
+        }
+      </div>
+    }
+  </section>
+} @else {
+  <div class="tm-card p-5 text-center text-muted">
+    No se encontró el álbum solicitado.
+  </div>
+}

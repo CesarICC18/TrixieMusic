@@ -100,16 +100,20 @@ public class PlayListController {
     }
 
     @GetMapping("/{id}/download-zip")
-    public ResponseEntity<StreamingResponseBody> downloadPlayListAsZip(@PathVariable UUID id) {
-        PlayListZipDownloadResponse zipDownload = playListService.downloadPlayListAsZip(id);
+    public ResponseEntity<byte[]> downloadPlayListAsZip(@PathVariable UUID id) throws java.io.IOException {
+        PlayListZipDownloadResponse zipData = playListService.downloadPlayListAsZip(id);
+        java.io.ByteArrayOutputStream baos = new java.io.ByteArrayOutputStream();
+        zipData.getStreamBody().writeTo(baos);
+        byte[] bytes = baos.toByteArray();
 
         ContentDisposition contentDisposition = ContentDisposition.attachment()
-                .filename(zipDownload.getFileName(), StandardCharsets.UTF_8)
+                .filename(zipData.getFileName(), StandardCharsets.UTF_8)
                 .build();
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, contentDisposition.toString())
-                .contentType(MediaType.parseMediaType("application/zip"))
-                .body(zipDownload.getStreamBody());
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .contentLength(bytes.length)
+                .body(bytes);
     }
 }

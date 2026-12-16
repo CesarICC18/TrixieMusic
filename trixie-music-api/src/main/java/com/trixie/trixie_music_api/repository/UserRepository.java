@@ -18,17 +18,21 @@ public interface UserRepository extends JpaRepository<User, UUID> {
     boolean existsByEmail(String email);
     boolean existsByUsernameAndIdNot(String username, UUID id);
     boolean existsByEmailAndIdNot(String email, UUID id);
+    
     @Query("SELECT u FROM User u LEFT JOIN FETCH u.roles r LEFT JOIN FETCH r.permissions WHERE u.email = :email")
     Optional<User> findByEmailWithRolesAndPermissions(@Param("email") String email);
+    
     @EntityGraph(attributePaths = "roles")
     @Query("""
         SELECT DISTINCT u FROM User u
         LEFT JOIN u.roles r
         LEFT JOIN r.permissions p
-        WHERE (:search IS NULL OR LOWER(u.username) LIKE LOWER(CONCAT('%', :search, '%')) OR LOWER(u.email) LIKE LOWER(CONCAT('%', :search, '%')))
+        WHERE (CAST(:search AS string) IS NULL 
+               OR LOWER(u.username) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')) 
+               OR LOWER(u.email) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))
         AND (:active IS NULL OR u.active = :active)
-        AND (:roleName IS NULL OR r.name = :roleName)
-        AND (:permissionName IS NULL OR p.name = :permissionName)
+        AND (CAST(:roleName AS string) IS NULL OR r.name = CAST(:roleName AS string))
+        AND (CAST(:permissionName AS string) IS NULL OR p.name = CAST(:permissionName AS string))
         ORDER BY u.username ASC
     """)
     Page<User> findUsersWithFilters(

@@ -1,0 +1,22 @@
+<div class="tm-card tm-card-hover p-3 text-center h-100 position-relative">
+    <button type="button" class="tm-fav-btn position-absolute top-0 end-0 m-2"
+            style="z-index: 2;" (click)="onToggleFavorite($event)" title="Favorito">
+      @if (isFav()) {
+        <i class="bi bi-star-fill tm-icon-star"></i>
+      } @else {
+        <i class="bi bi-star text-muted"></i>
+      }
+    </button>
+
+  <a [routerLink]="['/artist', artist.id]" class="d-block text-decoration-none">
+    <div class="rounded-circle overflow-hidden mx-auto mb-2 d-flex align-items-center justify-content-center"
+         style="width: 82px; height: 82px; background: var(--tm-surface-high); color: var(--tm-primary);">
+      @if (getImageUrl(artist.imageRoute)) {
+        <img [src]="getImageUrl(artist.imageRoute)" [alt]="artist.name" class="w-100 h-100 object-fit-cover">
+      } @else {
+        <i class="bi bi-person-fill fs-1"></i>
+      }
+    </div>
+    <div class="fw-semibold text-truncate text-light small">{{ artist.name }}</div>
+  </a>
+</div>

@@ -20,10 +20,10 @@ public interface ArtistRepository extends JpaRepository<Artist, UUID> {
     Optional<Artist> findByIdAndActiveTrue(UUID id);
 
     @Query("""
-        SELECT new com.trixie.trixie_music_api.dto.response.ArtistSelectResponse(a.id, a.name, a.imageRoute)
+        SELECT new com.trixie.trixie_music_api.dto.response.ArtistSelectResponse(a.id, a.name, a.pfpRoute)
         FROM Artist a
         WHERE a.active = true
-        AND (:search IS NULL OR LOWER(a.name) LIKE LOWER(CONCAT('%', :search, '%')))
+        AND (CAST(:search AS string) IS NULL OR LOWER(a.name) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))
         ORDER BY a.name ASC
     """)
     List<ArtistSelectResponse> findActiveForAutocomplete(@Param("search") String search, Pageable pageable);
@@ -31,14 +31,14 @@ public interface ArtistRepository extends JpaRepository<Artist, UUID> {
     @Query("""
         SELECT a FROM Artist a
         WHERE a.active = true
-        AND (:search IS NULL OR LOWER(a.name) LIKE LOWER(CONCAT('%', :search, '%')))
+        AND (CAST(:search AS string) IS NULL OR LOWER(a.name) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))
         ORDER BY a.name ASC
     """)
     Page<Artist> searchActiveArtists(@Param("search") String search, Pageable pageable);
 
     @Query("""
         SELECT a FROM Artist a
-        WHERE (:search IS NULL OR LOWER(a.name) LIKE LOWER(CONCAT('%', :search, '%')))
+        WHERE (CAST(:search AS string) IS NULL OR LOWER(a.name) LIKE LOWER(CONCAT('%', CAST(:search AS string), '%')))
         AND (:active IS NULL OR a.active = :active)
         ORDER BY a.name ASC
     """)
@@ -58,4 +58,13 @@ public interface ArtistRepository extends JpaRepository<Artist, UUID> {
     Page<Artist> findFavoriteArtistsByUserId(@Param("userId") UUID userId, Pageable pageable);
 
     long countByActiveTrue();
+
+    @Query("""
+        SELECT a FROM Artist a
+        LEFT JOIN Song s ON s.artist.id = a.id AND s.active = true
+        WHERE a.active = true
+        GROUP BY a
+        ORDER BY COALESCE(SUM(s.playCount), 0) DESC, a.name ASC
+    """)
+    List<Artist> findTopGlobalArtists(Pageable pageable);
 }
