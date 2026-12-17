@@ -348,21 +348,25 @@ input::-ms-clear {
   animation: tmCoverScale 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-/* Acordeón de pistas: anima altura real (0fr <-> 1fr) y opacidad al abrir y cerrar */
-.tm-album-morph.is-expanded .tm-album-tracks-collapse {
-  grid-template-rows: 1fr;
-  opacity: 1;
-  transition: grid-template-rows 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.32s ease 0.1s;
+.tm-album-tracks-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transform: translateY(-6px);
+  pointer-events: none;
+  transition: grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.24s ease,
+              transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .tm-album-morph.is-expanded .tm-album-tracks-collapse {
   grid-template-rows: 1fr;
   opacity: 1;
   transform: translateY(0);
-  transition: grid-template-rows 0.44s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.35s ease 0.14s,
-              transform 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.1s;
+  pointer-events: auto;
+  transition: grid-template-rows 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+              opacity 0.32s ease 0.1s,
+              transform 0.36s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
 }
 
 .tm-album-tracks-inner {

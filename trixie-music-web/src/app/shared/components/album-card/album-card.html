@@ -76,21 +76,23 @@
         }
       </div>
 
-      <div class="tm-album-tracks-collapse">
-        <div class="tm-album-tracks-inner">
-          @if (isLoadingSongs()) {
-            <div class="text-muted small py-2">Cargando canciones...</div>
-          } @else {
-            <div class="tm-album-tracks-scroll d-flex flex-column gap-2 pt-1">
-              @for (track of songs(); track track.id; let i = $index) {
-                <app-song-row [song]="track" [queue]="songs()" [showCover]="false" [trackNumber]="i + 1" />
-              } @empty {
-                <div class="text-muted small py-2">Este álbum aún no tiene canciones.</div>
-              }
-            </div>
-          }
+      @if (expanded()) {
+        <div class="tm-album-tracks-collapse">
+          <div class="tm-album-tracks-inner">
+            @if (isLoadingSongs()) {
+              <div class="text-muted small py-2">Cargando canciones...</div>
+            } @else {
+              <div class="tm-album-tracks-scroll d-flex flex-column gap-2 pt-1">
+                @for (track of songs(); track track.id; let i = $index) {
+                  <app-song-row [song]="track" [queue]="songs()" [showCover]="false" [trackNumber]="i + 1" />
+                } @empty {
+                  <div class="text-muted small py-2">Este álbum aún no tiene canciones.</div>
+                }
+              </div>
+            }
+          </div>
         </div>
-      </div>
+      }
     </div>
   </div>
 </div>
